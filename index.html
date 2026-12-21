@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Downloader</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      max-width: 720px;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+    }
+    h2, h3 { color: #38bdf8; }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      min-width: 0;
+    }
+    button {
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+      font-size: 14px;
+      touch-action: manipulation;
+    }
+    button:hover { background: #334155; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #result { margin-top: 24px; }
+    img { width: 100%; border-radius: 10px; margin-top: 8px; }
+    .format-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: none;
+      margin-top: 18px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    #progressStage { color: #38bdf8; font-weight: 500; word-break: break-word; }
+    #progressPercent { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #60a5fa);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s linear infinite;
+      transition: width 0.25s ease;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .progress-fill.done {
+      animation: none;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+    .progress-fill.error {
+      animation: none;
+      background: #ef4444;
+    }
+
+    /* Tombol Download Siap */
+    .ready-action {
+      margin-top: 16px;
+    }
+    .btn-download-ready {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-download-ready:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .storage-box {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid #334155;
+    }
+    .storage-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .storage-info {
+      min-width: 0;
+      word-break: break-word;
+    }
+    .storage-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #0369a1;
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+    .badge.expiring { background: #b45309; color: #fef3c7; }
+
+    /* Tampilan khusus layar HP */
+    @media (max-width: 600px) {
+      .row { flex-direction: column; }
+      #checkBtn { width: 100%; padding: 12px; }
+      .format-list button { flex: 1 1 calc(50% - 8px); }
+      .storage-item { flex-direction: column; align-items: stretch; }
+      .storage-actions { justify-content: space-between; margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h2>Video Downloader</h2>
+  <div class="row">
+    <input id="urlInput" type="url" placeholder="Tempel link video di sini..." />
+    <button id="checkBtn" onclick="fetchInfo()">Cek Video</button>
+  </div>
+  <div id="result"></div>
+
+  <div class="storage-box">
+    <h3>Penyimpanan Sementara</h3>
+    <div id="storageList"><p class="meta">Belum ada file tersimpan.</p></div>
+  </div>
+
+  <script>
+    const API = "";
+    let currentUrl = "";
+    let cachedHistory = [];
+
+    document.getElementById("urlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fetchInfo();
+    });
+
+    function formatSize(bytes) {
+      if (!bytes) return "";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function setProgress(percent, stageText, state = "active") {
+      const wrap = document.getElementById("progressWrap");
+      const fill = document.getElementById("progressFill");
+      const pctEl = document.getElementById("progressPercent");
+      const stageEl = document.getElementById("progressStage");
+      if (!wrap || !fill) return;
+
+      const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+      wrap.style.display = "block";
+      fill.style.width = `${clamped}%`;
+      pctEl.textContent = `${clamped}%`;
+      stageEl.textContent = stageText;
+
+      fill.classList.remove("done", "error");
+      stageEl.style.color = "#38bdf8";
+
+      if (state === "done") {
+        fill.classList.add("done");
+      } else if (state === "error") {
+        fill.classList.add("error");
+        stageEl.style.color = "#f87171";
+      }
+    }
+
+    function triggerNativeDownload(fileUrl, filename) {
+      const fullUrl = fileUrl.startsWith("http") ? fileUrl : `${API}${fileUrl}`;
+      const a = document.createElement("a");
+      a.href = fullUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(loadHistory, 2000);
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch(`${API}/api/history`);
+        if (!res.ok) return;
+        cachedHistory = await res.json();
+        renderHistory();
+      } catch (_) {}
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("storageList");
+      if (!cachedHistory.length) {
+        container.innerHTML = `<p class="meta">Belum ada file di penyimpanan sementara.</p>`;
+        return;
+      }
+
+      const now = Date.now();
+      container.innerHTML = cachedHistory.map(item => {
+        let badgeHtml = `<span class="badge">Siap diunduh</span>`;
+        if (item.expires_at) {
+          const remaining = Math.max(0, Math.ceil((new Date(item.expires_at).getTime() - now) / 1000));
+          badgeHtml = remaining > 0
+            ? `<span class="badge expiring">Terhapus dalam ${remaining}d</span>`
+            : `<span class="badge expiring">Menghapus...</span>`;
+        }
+
+        const safeName = item.filename.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <div class="storage-item">
+            <div class="storage-info">
+              <div><strong>${item.filename}</strong></div>
+              <div class="meta">${formatSize(item.file_size)} • Status: ${item.status}</div>
+            </div>
+            <div class="storage-actions">
+              ${badgeHtml}
+              <button onclick="triggerNativeDownload('${item.file_url}', '${safeName}')">Download</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchInfo() {
+      const url = document.getElementById("urlInput").value.trim();
+      const resultDiv = document.getElementById("result");
+      const checkBtn = document.getElementById("checkBtn");
+      if (!url) return;
+
+      currentUrl = url;
+      checkBtn.disabled = true;
+      resultDiv.innerHTML = "<p>Mengambil info video...</p>";
+
+      try {
+        const res = await fetch(`${API}/api/info?url=${encodeURIComponent(url)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal mengambil info");
+
+        let buttons = data.formats.map(f => {
+          const sizeLabel = f.filesize ? ` • ${formatSize(f.filesize)}` : "";
+          return `<button class="dl-btn" onclick="startDownload('${f.format_id}', false)">${f.label}${sizeLabel}</button>`;
+        }).join("");
+
+        buttons += `<button class="dl-btn" onclick="startDownload('best', true)">MP3 Audio</button>`;
+
+        resultDiv.innerHTML = `
+          <h3>${data.title}</h3>
+          <img src="${data.thumbnail}" alt="thumbnail" />
+          <div class="format-list">${buttons}</div>
+          <div id="progressWrap" class="progress-wrap">
+            <div class="progress-header">
+              <span id="progressStage">Menghubungkan ke sumber video...</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div id="readyAction" class="ready-action"></div>
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = `<p style="color:#f87171;">Error: ${err.message}</p>`;
+      } finally {
+        checkBtn.disabled = false;
+      }
+    }
+
+    async function startDownload(formatId, audioOnly) {
+      const buttons = document.querySelectorAll(".dl-btn");
+      const readyAction = document.getElementById("readyAction");
+      buttons.forEach(b => b.disabled = true);
+      if (readyAction) readyAction.innerHTML = "";
+      setProgress(0, "Menghubungkan ke sumber video...");
+
+      const params = new URLSearchParams({ url: currentUrl });
+      if (audioOnly) {
+        params.set("audio_only", "true");
+      } else {
+        params.set("format_id", formatId);
+      }
+
+      try {
+        const startRes = await fetch(`${API}/api/download/start?${params.toString()}`, {
+          method: "POST",
+        });
+        const startData = await startRes.json();
+        if (!startRes.ok) throw new Error(startData.detail || "Gagal memulai proses");
+
+        const jobId = startData.job_id;
+        let record = null;
+
+        while (true) {
+          await sleep(300);
+          const progRes = await fetch(`${API}/api/progress/${jobId}`);
+          const prog = await progRes.json();
+          if (!progRes.ok) throw new Error(prog.detail || "Gagal memantau progres");
+
+          setProgress(prog.progress, prog.stage);
+
+          if (prog.status === "error") {
+            throw new Error(prog.error || "Gagal memproses video");
+          }
+          if (prog.status === "done") {
+            record = prog.record;
+            break;
+          }
+        }
+
+        setProgress(100, "Selesai! Siap diunduh.", "done");
+        await loadHistory();
+
+        if (readyAction && record) {
+          const link = document.createElement("a");
+          const sizeText = record.file_size ? ` (${formatSize(record.file_size)})` : "";
+          const labelBase = audioOnly ? "Download Audio" : "Download Video";
+          link.className = "btn-download-ready";
+          link.href = `${API}${record.file_url}`;
+          link.download = record.filename;
+          link.textContent = `${labelBase}${sizeText}`;
+
+          link.addEventListener("click", () => {
+            setProgress(100, "Mengunduh ke perangkat... File akan terhapus otomatis 1 menit setelah selesai.", "done");
+            setTimeout(loadHistory, 2000);
+          });
+
+          readyAction.appendChild(link);
+        }
+      } catch (err) {
+        setProgress(100, `Error: ${err.message}`, "error");
+      } finally {
+        buttons.forEach(b => b.disabled = false);
+      }
+    }
+
+    loadHistory();
+    setInterval(renderHistory, 1000);
+    setInterval(loadHistory, 5000);
+  </script>
+</body>
+</html>

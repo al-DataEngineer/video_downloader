@@ -297,32 +297,38 @@ export default function HomePage() {
           </section>
         )}
 
-        <section className="mt-2 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
-            <Zap className="mb-2 h-5 w-5 text-sky-600 dark:text-sky-400" />
+        <section className="mt-2 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <Zap className="h-5 w-5" />
+            </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Super Cepat &amp; Hemat Kuota
+              Cepat &amp; Kualitas HD
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Didukung cache pintar &amp; deduplikasi permintaan agar hasil muncul instan.
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Proses instan untuk mendapatkan tautan unduhan beresolusi tinggi dan bersih.
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
-            <ShieldCheck className="mb-2 h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Privasi Utama
+              Privasi Terjamin
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Tidak menyimpan file video, tidak ada riwayat database, dan otomatis bersih.
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Tidak menyimpan file media maupun riwayat tautan Anda. Data otomatis dibersihkan.
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
-            <Sparkles className="mb-2 h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+              <Sparkles className="h-5 w-5" />
+            </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Anti-403 Fallback
+              Video &amp; Audio MP3
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Jika browser memblokir unduhan otomatis, tersedia tombol buka langsung &amp; salin link.
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Simpan video maupun audio MP3 dengan mudah, lengkap dengan opsi buka &amp; salin tautan.
             </p>
           </div>
         </section>

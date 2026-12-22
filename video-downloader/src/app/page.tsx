@@ -331,7 +331,7 @@ export default function HomePage() {
       <footer className="border-t border-slate-200/80 bg-white/60 dark:border-slate-800/80 dark:bg-slate-950/60">
         <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:px-6">
           <p>
-            © {new Date().getFullYear()} Video Downloader · Zero-Database Serverless App
+            © {new Date().getFullYear()} Video Downloader - dikembangkan oleh ALengine -web.app
           </p>
           <button
             type="button"

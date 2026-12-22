@@ -13,6 +13,9 @@ export type PlatformId = z.infer<typeof PlatformIdSchema>;
 export const FormatKindSchema = z.enum(["video", "audio"]);
 export type FormatKind = z.infer<typeof FormatKindSchema>;
 
+export const RequestedFormatSchema = z.enum(["1080p", "720p", "mp3"]);
+export type RequestedFormat = z.infer<typeof RequestedFormatSchema>;
+
 export const MediaFormatSchema = z.object({
   id: z.string().min(1),
   kind: FormatKindSchema,
@@ -24,6 +27,7 @@ export const MediaFormatSchema = z.object({
   hasAudio: z.boolean().optional(),
   isWatermarkFree: z.boolean().optional(),
   mimeType: z.string().optional(),
+  audioProxyToken: z.string().optional(),
 });
 export type MediaFormat = z.infer<typeof MediaFormatSchema>;
 
@@ -52,6 +56,10 @@ export const ExtractRequestSchema = z.object({
    * Automated bots that blindly fill every input field will be silently rejected.
    */
   website: z.string().optional().default(""),
+  /**
+   * Optional format selector (primarily used for YouTube on-demand MP3 or 720p/1080p).
+   */
+  requestedFormat: RequestedFormatSchema.optional(),
 });
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
 

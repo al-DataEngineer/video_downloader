@@ -179,4 +179,54 @@ describe("normalizeRapidApiPayload", () => {
       "https://api.fastsaver.io/v1/tunnel?id=bf16a2c3"
     );
   });
+
+  it("extracts native TikTok audio format when music_url is present", () => {
+    const raw = {
+      ok: true,
+      source: "tiktok.com",
+      type: "video",
+      caption: "Sound viral TikTok",
+      download_url: "https://cdn.tiktok.example/video.mp4",
+      music_url: "https://cdn.tiktok.example/music.mp3",
+      duration: 18,
+    };
+
+    const result = normalizeRapidApiPayload(raw, {
+      sourceUrl: "https://www.tiktok.com/@creator/video/7777",
+      platform: "tiktok",
+      providerName: "rapidapi-primary",
+    });
+
+    const audio = result.formats.find((f) => f.kind === "audio");
+    expect(audio).toBeDefined();
+    expect(audio?.container).toBe("mp3");
+    expect(audio?.label).toBe("Audio Asli (MP3)");
+    expect(audio?.url).toBe("https://cdn.tiktok.example/music.mp3");
+  });
+
+  it("normalizes YouTube /youtube/download response in mp3 mode as audio format", () => {
+    const raw = {
+      ok: true,
+      video_id: "6dG1WWjew8s",
+      duration: 180,
+      filename: "LITVINOV FIT.mp3",
+      download_url: "https://api.fastsaver.io/v1/tunnel?id=audio-123",
+      thumbnails: {
+        max: "https://i.ytimg.com/vi/6dG1WWjew8s/maxresdefault.jpg",
+      },
+    };
+
+    const result = normalizeRapidApiPayload(raw, {
+      sourceUrl: "https://www.youtube.com/watch?v=6dG1WWjew8s",
+      platform: "youtube",
+      providerName: "rapidapi-primary",
+      requestedFormat: "mp3",
+    });
+
+    expect(result.formats).toHaveLength(1);
+    expect(result.formats[0]?.kind).toBe("audio");
+    expect(result.formats[0]?.container).toBe("mp3");
+    expect(result.formats[0]?.label).toBe("Audio Asli (MP3)");
+    expect(result.title).toBe("LITVINOV FIT");
+  });
 });

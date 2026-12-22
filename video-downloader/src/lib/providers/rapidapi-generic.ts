@@ -3,6 +3,7 @@ import type {
   MediaFormat,
   NormalizedMediaResult,
   PlatformId,
+  RequestedFormat,
 } from "@/types/media";
 import type { MediaProvider, ProviderExtractInput } from "@/lib/providers/types";
 
@@ -229,6 +230,7 @@ export function normalizeRapidApiPayload(
     sourceUrl: string;
     platform: Exclude<PlatformId, "unknown">;
     providerName: string;
+    requestedFormat?: RequestedFormat;
   }
 ): NormalizedMediaResult {
   if (!isRecord(rawPayload)) {
@@ -373,9 +375,11 @@ export function normalizeRapidApiPayload(
       hasAudio: true,
     });
   }
-  if (envelope.music) {
+  const musicCandidate =
+    envelope.music ?? envelope.music_url ?? envelope.audio_url;
+  if (musicCandidate) {
     pushFormat(formats, seenUrls, {
-      url: envelope.music,
+      url: musicCandidate,
       quality: "128kbps",
       label: "Audio Asli (MP3)",
       container: "mp3",
@@ -384,25 +388,42 @@ export function normalizeRapidApiPayload(
     });
   }
   if (envelope.download_url || envelope.video_url) {
+    const flatUrl = safeHttpUrl(envelope.download_url ?? envelope.video_url) ?? "";
+    const rawFlatType = asString(envelope.type);
+    const isAudioByFilename = Boolean(rawFilename && /\.(mp3|m4a|aac|opus|wav)$/i.test(rawFilename));
+    const isAudioByUrl = /\.(mp3|m4a|aac|opus|wav)(\?|$)/i.test(flatUrl);
+    const isAudioRequest = context.requestedFormat === "mp3";
+    const flatKind =
+      isAudioRequest ||
+      isAudioByFilename ||
+      isAudioByUrl ||
+      (rawFlatType && /audio|mp3|m4a/i.test(rawFlatType))
+        ? "audio"
+        : "video";
+
     const filenameQualityMatch = rawFilename?.match(/\b(\d{3,4}p)\b/i);
     const widthNum = asNumber(envelope.width);
     const heightNum = asNumber(envelope.height);
-    const resolvedQuality = filenameQualityMatch?.[1]
-      ? filenameQualityMatch[1]
-      : widthNum && heightNum
-        ? `${Math.round(Math.min(widthNum, heightNum))}p`
-        : "HD";
-    const rawFlatType = asString(envelope.type);
-    const flatKind =
-      rawFlatType && /audio|mp3|m4a/i.test(rawFlatType) ? "audio" : "video";
-    const flatContainer = inferContainer(
-      null,
-      safeHttpUrl(envelope.download_url ?? envelope.video_url) ?? "",
-      flatKind
-    );
+    const resolvedQuality =
+      flatKind === "audio"
+        ? "128kbps"
+        : filenameQualityMatch?.[1]
+          ? filenameQualityMatch[1]
+          : widthNum && heightNum
+            ? `${Math.round(Math.min(widthNum, heightNum))}p`
+            : "HD";
+    const flatContainer =
+      flatKind === "audio"
+        ? inferContainer(isAudioRequest ? "mp3" : null, flatUrl, "audio")
+        : inferContainer(null, flatUrl, "video");
+
     pushFormat(formats, seenUrls, {
       url: envelope.download_url ?? envelope.video_url,
       quality: resolvedQuality,
+      label:
+        flatKind === "audio"
+          ? `Audio Asli (${flatContainer.toUpperCase()})`
+          : undefined,
       container: flatContainer,
       type: flatKind,
       hasAudio: true,
@@ -470,7 +491,10 @@ export class RapidApiGenericProvider implements MediaProvider {
           "/youtube/download"
         );
         effectiveMethod = "POST";
-        postBody = { url: input.url, format: "1080p" };
+        postBody = {
+          url: input.url,
+          format: input.requestedFormat ?? "1080p",
+        };
       }
 
       const headers: Record<string, string> = {
@@ -531,6 +555,7 @@ export class RapidApiGenericProvider implements MediaProvider {
         sourceUrl: input.url,
         platform: input.platform,
         providerName: this.name,
+        requestedFormat: input.requestedFormat,
       });
     } catch (error) {
       if (error instanceof AppError) {

@@ -11,6 +11,7 @@ import {
   assertAllowedOrigin,
   isHoneypotTriggered,
 } from "@/lib/security/origin-guard";
+import { signProxyToken } from "@/lib/security/proxy-token";
 import {
   extractClientIp,
   getRateLimiter,
@@ -122,13 +123,14 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     // 5. Anti-SSRF URL validation & tracking-param sanitization
     const validated = validateMediaUrl(parsed.data.url);
+    const requestedFormat = parsed.data.requestedFormat;
 
-    // 6. LRU TTL Cache + Request Coalescing
+    // 6. LRU TTL Cache + Request Coalescing (includes requestedFormat in key)
     const cache = getMediaCache<NormalizedMediaResult>(
       env.CACHE_TTL_SECONDS,
       env.CACHE_MAX_ENTRIES
     );
-    const cacheKey = `${env.effectiveMode}:${validated.platform}:${validated.normalizedUrl}`;
+    const cacheKey = `${env.effectiveMode}:${validated.platform}:${validated.normalizedUrl}:${requestedFormat ?? "default"}`;
     const providers = buildProviderChain(env);
 
     const { value, status: cacheStatus } = await cache.getOrCoalesce(
@@ -139,6 +141,7 @@ export async function POST(request: Request): Promise<NextResponse> {
             url: validated.normalizedUrl,
             platform: validated.platform,
             requestId,
+            requestedFormat,
           },
           providers
         )
@@ -147,6 +150,14 @@ export async function POST(request: Request): Promise<NextResponse> {
     const durationMs = Math.max(0, Date.now() - startedAt);
     const responseData: NormalizedMediaResult = {
       ...value,
+      formats: value.formats.map((format) =>
+        format.kind === "video" && format.hasAudio !== false
+          ? {
+              ...format,
+              audioProxyToken: signProxyToken(format.url, { ttlSeconds: 600 }),
+            }
+          : format
+      ),
       cached: cacheStatus !== "miss",
     };
 

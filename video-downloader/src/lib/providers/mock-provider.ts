@@ -24,6 +24,34 @@ export class MockMediaProvider implements MediaProvider {
       input.url.slice(-16).replace(/[^a-zA-Z0-9]/g, "") || "demo"
     );
 
+    if (input.requestedFormat === "mp3") {
+      return {
+        platform: input.platform,
+        sourceUrl: input.url,
+        title: `[DEMO] Contoh Audio ${label}`,
+        author: `@demo_${input.platform}`,
+        durationSeconds: 42,
+        thumbnailUrl: `https://placehold.co/640x360/0f172a/38bdf8.png?text=${encodeURIComponent(label + " Audio")}`,
+        formats: [
+          {
+            id: "audio-mp3",
+            kind: "audio",
+            quality: "128kbps",
+            label: "Audio Asli (MP3)",
+            container: "mp3",
+            url: `https://samplelib.com/lib/preview/mp3/sample-3s.mp3?ref=${encodedHash}-mp3`,
+            fileSizeBytes: 720_000,
+            hasAudio: true,
+            isWatermarkFree: true,
+            mimeType: "audio/mpeg",
+          },
+        ],
+        provider: this.name,
+        cached: false,
+        extractedAt: new Date().toISOString(),
+      };
+    }
+
     return {
       platform: input.platform,
       sourceUrl: input.url,

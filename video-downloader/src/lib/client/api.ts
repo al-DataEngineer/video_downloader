@@ -2,6 +2,7 @@ import type {
   ExtractResponsePayload,
   ExtractSuccessPayload,
   HealthResponse,
+  RequestedFormat,
 } from "@/types/media";
 
 const SESSION_CACHE_PREFIX = "vd_extract_v1:";
@@ -81,12 +82,17 @@ export function clearSessionMediaCache(): void {
 
 export async function extractMedia(
   url: string,
-  options?: { website?: string; bypassSessionCache?: boolean }
+  options?: {
+    website?: string;
+    requestedFormat?: RequestedFormat;
+    bypassSessionCache?: boolean;
+  }
 ): Promise<ExtractSuccessPayload> {
   const normalizedKey = url.trim();
+  const cacheKey = `${normalizedKey}::${options?.requestedFormat ?? "default"}`;
 
   if (!options?.bypassSessionCache) {
-    const cached = readSessionCache(normalizedKey);
+    const cached = readSessionCache(cacheKey);
     if (cached) {
       return {
         ...cached,
@@ -107,6 +113,9 @@ export async function extractMedia(
       body: JSON.stringify({
         url: normalizedKey,
         website: options?.website ?? "",
+        ...(options?.requestedFormat
+          ? { requestedFormat: options.requestedFormat }
+          : {}),
       }),
     });
   } catch {
@@ -137,7 +146,7 @@ export async function extractMedia(
     });
   }
 
-  writeSessionCache(normalizedKey, payload);
+  writeSessionCache(cacheKey, payload);
   return payload;
 }
 

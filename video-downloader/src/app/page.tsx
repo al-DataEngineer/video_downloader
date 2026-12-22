@@ -23,11 +23,13 @@ import type {
 } from "@/types/media";
 
 const AUTO_CLEAR_DELAY_MS = 4500;
+const AUDIO_EXTRACT_CLEAR_DELAY_MS = 1500;
 
 export default function HomePage() {
   const [url, setUrl] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetchingYoutubeMp3, setIsFetchingYoutubeMp3] = useState(false);
   const [result, setResult] = useState<NormalizedMediaResult | null>(null);
   const [cacheStatus, setCacheStatus] = useState<"hit" | "coalesced" | "miss">("miss");
   const [errorState, setErrorState] = useState<{
@@ -130,15 +132,12 @@ export default function HomePage() {
     [cancelAutoClear, honeypot, url]
   );
 
-  const handleDownloadStarted = useCallback(
-    (format: MediaFormat) => {
+  const scheduleAutoClear = useCallback(
+    (delayMs: number, messageText: string) => {
       cancelAutoClear();
-      notify(
-        "success",
-        `Unduhan ${format.quality} (${format.container.toUpperCase()}) dimulai. Form akan dibersihkan otomatis.`
-      );
+      notify("success", messageText);
 
-      let secondsLeft = Math.ceil(AUTO_CLEAR_DELAY_MS / 1000);
+      let secondsLeft = Math.max(1, Math.ceil(delayMs / 1000));
       setAutoClearCountdown(secondsLeft);
 
       countdownIntervalRef.current = setInterval(() => {
@@ -150,10 +149,64 @@ export default function HomePage() {
 
       clearTimerRef.current = setTimeout(() => {
         resetAll({ showToast: true });
-      }, AUTO_CLEAR_DELAY_MS);
+      }, delayMs);
     },
     [cancelAutoClear, notify, resetAll]
   );
+
+  const handleDownloadStarted = useCallback(
+    (format: MediaFormat) => {
+      scheduleAutoClear(
+        AUTO_CLEAR_DELAY_MS,
+        `Unduhan ${format.quality} (${format.container.toUpperCase()}) dimulai. Form akan dibersihkan otomatis.`
+      );
+    },
+    [scheduleAutoClear]
+  );
+
+  const handleAudioExtracted = useCallback(
+    (extracted: { filename: string; format: "mp3" | "wav" }) => {
+      scheduleAutoClear(
+        AUDIO_EXTRACT_CLEAR_DELAY_MS,
+        `Audio ${extracted.format.toUpperCase()} siap & diunduh (${extracted.filename}). Membersihkan form...`
+      );
+    },
+    [scheduleAutoClear]
+  );
+
+  const handleFetchYoutubeMp3 = useCallback(async () => {
+    if (!result || isFetchingYoutubeMp3) return;
+    setIsFetchingYoutubeMp3(true);
+    try {
+      const response = await extractMedia(result.sourceUrl, {
+        website: honeypot,
+        requestedFormat: "mp3",
+      });
+      const newAudios = response.data.formats.filter((f) => f.kind === "audio");
+      if (newAudios.length === 0) {
+        notify("error", "API tidak mengembalikan tautan MP3 untuk video ini.");
+        return;
+      }
+      setResult((prev) => {
+        if (!prev) return prev;
+        const existingUrls = new Set(prev.formats.map((f) => f.url));
+        const uniqueAudios = newAudios.filter((a) => !existingUrls.has(a.url));
+        return {
+          ...prev,
+          formats: [...prev.formats, ...uniqueAudios],
+        };
+      });
+      notify("success", "Audio MP3 YouTube siap diunduh!");
+    } catch (error) {
+      const msg =
+        error instanceof ClientApiError
+          ? error.message
+          : "Gagal mengambil audio MP3 YouTube.";
+      notify("error", msg);
+    } finally {
+      setIsFetchingYoutubeMp3(false);
+    }
+  }, [honeypot, isFetchingYoutubeMp3, notify, result]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -237,8 +290,12 @@ export default function HomePage() {
 
             <FormatTabs
               title={result.title}
+              platform={result.platform}
               formats={result.formats}
+              isFetchingYoutubeMp3={isFetchingYoutubeMp3}
+              onFetchYoutubeMp3={handleFetchYoutubeMp3}
               onDownloadStarted={handleDownloadStarted}
+              onAudioExtracted={handleAudioExtracted}
               onNotify={notify}
             />
           </section>

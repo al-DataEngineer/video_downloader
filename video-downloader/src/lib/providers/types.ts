@@ -1,9 +1,14 @@
-import type { NormalizedMediaResult, PlatformId } from "@/types/media";
+import type {
+  NormalizedMediaResult,
+  PlatformId,
+  RequestedFormat,
+} from "@/types/media";
 
 export interface ProviderExtractInput {
   url: string;
   platform: Exclude<PlatformId, "unknown">;
   requestId: string;
+  requestedFormat?: RequestedFormat;
   signal?: AbortSignal;
 }
 

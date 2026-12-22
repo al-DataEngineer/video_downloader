@@ -132,12 +132,12 @@ export function FormatTabs({
   };
 
   return (
-    <div className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+    <div className="space-y-4 border-t border-green-400/70 pt-5 dark:border-green-500/50">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Pilihan format"
-          className="inline-flex rounded-2xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950"
+          className="inline-flex rounded-2xl border border-green-400 bg-white p-1 dark:border-green-500/70 dark:bg-slate-950"
         >
           <button
             type="button"
@@ -194,7 +194,7 @@ export function FormatTabs({
                 return (
                   <div
                     key={format.id}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-sky-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-sky-700/70 dark:hover:bg-slate-950 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-green-400 bg-white p-3.5 transition hover:border-green-500 hover:bg-green-50/30 dark:border-green-500/70 dark:bg-slate-950/60 dark:hover:border-green-400 dark:hover:bg-slate-950 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -279,7 +279,7 @@ export function FormatTabs({
                 return (
                   <div
                     key={format.id}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-emerald-300 hover:bg-white dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-emerald-700/70 dark:hover:bg-slate-950 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-green-400 bg-white p-3.5 transition hover:border-green-500 hover:bg-green-50/30 dark:border-green-500/70 dark:bg-slate-950/60 dark:hover:border-green-400 dark:hover:bg-slate-950 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
                       <span className="text-sm font-semibold text-slate-900 dark:text-white">

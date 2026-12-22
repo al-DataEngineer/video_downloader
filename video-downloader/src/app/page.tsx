@@ -216,7 +216,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-2xl space-y-3 text-center">
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             Unduh Video &amp; Audio{" "}
-            <span className="bg-gradient-to-r from-sky-600 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent">
               Dalam Sekali Klik
             </span>
           </h1>
@@ -260,7 +260,7 @@ export default function HomePage() {
         )}
 
         {!isLoading && result && (
-          <section className="animate-fade-in space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6">
+          <section className="animate-fade-in space-y-5 rounded-3xl border-2 border-green-400 bg-white p-5 shadow-sm shadow-green-500/10 dark:border-green-500/80 dark:bg-slate-900 dark:shadow-none sm:p-6">
             {autoClearCountdown !== null && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
                 <span>
@@ -298,8 +298,8 @@ export default function HomePage() {
         )}
 
         <section className="mt-2 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+          <div className="rounded-2xl border border-green-400 bg-white p-5 transition hover:border-green-500 hover:shadow-sm hover:shadow-green-500/10 dark:border-green-500/70 dark:bg-slate-900/60 dark:hover:border-green-400">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400">
               <Zap className="h-5 w-5" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -309,8 +309,8 @@ export default function HomePage() {
               Proses instan untuk mendapatkan tautan unduhan beresolusi tinggi dan bersih.
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="rounded-2xl border border-green-400 bg-white p-5 transition hover:border-green-500 hover:shadow-sm hover:shadow-green-500/10 dark:border-green-500/70 dark:bg-slate-900/60 dark:hover:border-green-400">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -320,8 +320,8 @@ export default function HomePage() {
               Tidak menyimpan file media maupun riwayat tautan Anda. Data otomatis dibersihkan.
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-700">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+          <div className="rounded-2xl border border-green-400 bg-white p-5 transition hover:border-green-500 hover:shadow-sm hover:shadow-green-500/10 dark:border-green-500/70 dark:bg-slate-900/60 dark:hover:border-green-400">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400">
               <Sparkles className="h-5 w-5" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -334,7 +334,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white/60 dark:border-slate-800/80 dark:bg-slate-950/60">
+      <footer className="border-t-2 border-green-400 bg-white dark:border-green-500/80 dark:bg-slate-950/80">
         <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:px-6">
           <p>
             © {new Date().getFullYear()} Video Downloader - dikembangkan oleh ALengine -web.app

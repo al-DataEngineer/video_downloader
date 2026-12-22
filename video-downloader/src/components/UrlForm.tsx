@@ -60,7 +60,7 @@ export function UrlForm({
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200/90 bg-white p-4 shadow-sm shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none sm:p-6">
+    <div className="rounded-3xl border-2 border-green-400 bg-white p-4 shadow-sm shadow-green-500/10 dark:border-green-500/80 dark:bg-slate-900/90 dark:shadow-none sm:p-6">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {/* Honeypot anti-bot field (hidden from real users) */}
         <div
@@ -93,7 +93,7 @@ export function UrlForm({
               disabled={isLoading}
               placeholder="Tempel tautan video TikTok, Instagram, Facebook, X, atau YouTube..."
               aria-label="Tautan video"
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-11 pr-24 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-900"
+              className="h-12 w-full rounded-2xl border border-green-400 bg-white pl-11 pr-24 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-green-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-400/25 disabled:opacity-60 dark:border-green-500/70 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-green-400 dark:focus:bg-slate-900"
             />
             <div className="absolute right-2 flex items-center gap-1">
               {url ? (
@@ -115,7 +115,7 @@ export function UrlForm({
                   type="button"
                   onClick={handlePaste}
                   disabled={isLoading}
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-green-400 bg-white px-2.5 text-xs font-medium text-green-700 transition hover:bg-green-50 dark:border-green-500/70 dark:bg-slate-800 dark:text-green-300 dark:hover:bg-slate-700"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5" />
                   Tempel
@@ -127,7 +127,7 @@ export function UrlForm({
           <button
             type="submit"
             disabled={!url.trim() || isLoading}
-            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-sky-600 px-6 text-sm font-semibold text-white shadow-sm shadow-sky-600/25 transition hover:bg-sky-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border border-green-500 bg-green-500 px-6 text-sm font-semibold text-white shadow-sm shadow-green-500/25 transition hover:bg-green-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -154,7 +154,7 @@ export function UrlForm({
                   className={`rounded-full border px-2.5 py-0.5 font-medium transition ${
                     isActive
                       ? `${platform.badgeClass} scale-[1.03] shadow-sm`
-                      : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400"
+                      : "border-green-400/80 bg-white text-slate-700 dark:border-green-500/60 dark:bg-slate-950 dark:text-slate-300"
                   }`}
                 >
                   {platform.label}

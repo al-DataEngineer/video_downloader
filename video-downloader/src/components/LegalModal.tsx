@@ -64,10 +64,10 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-green-400 bg-white shadow-2xl dark:border-green-500/80 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+        <div className="flex items-start justify-between gap-4 border-b border-green-400/70 px-6 py-5 dark:border-green-500/50">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
               <ShieldAlert className="h-5 w-5" />
@@ -113,7 +113,7 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-3 border-t border-green-400/70 px-6 py-4 dark:border-green-500/50">
           <p className="text-[11px] text-slate-400 dark:text-slate-500">
             Berlaku untuk seluruh fitur unduhan video &amp; audio.
           </p>

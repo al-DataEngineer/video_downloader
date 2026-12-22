@@ -214,19 +214,15 @@ export default function HomePage() {
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
         <section className="mx-auto max-w-2xl space-y-3 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/50 dark:text-sky-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            Tanpa Database · Langsung dari Browser
-          </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            Unduh Video Favoritmu{" "}
+            Unduh Video &amp; Audio{" "}
             <span className="bg-gradient-to-r from-sky-600 to-indigo-500 bg-clip-text text-transparent">
-              Tanpa Ribet
+              Dalam Sekali Klik
             </span>
           </h1>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-            Tempel tautan video publik dari TikTok, Instagram, Facebook, X/Twitter,
-            atau YouTube untuk mendapatkan pilihan kualitas HD &amp; audio bersih.
+            Tempel tautan publik dari TikTok, Instagram, Facebook, X/Twitter,
+            atau YouTube untuk menyimpan kualitas HD maupun MP3 bersih.
           </p>
         </section>
 

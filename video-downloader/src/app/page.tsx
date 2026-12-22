@@ -203,13 +203,13 @@ export default function HomePage() {
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
         <section className="mx-auto max-w-2xl space-y-3 text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-white md:drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-4xl">
             Unduh Video &amp; Audio{" "}
-            <span className="bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent md:from-green-300 md:to-emerald-400">
               Dalam Sekali Klik
             </span>
           </h1>
-          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 md:text-slate-100 md:drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)] sm:text-base">
             Tempel tautan publik dari TikTok, Instagram, Facebook, X/Twitter,
             atau YouTube untuk menyimpan kualitas HD maupun MP3 bersih.
           </p>

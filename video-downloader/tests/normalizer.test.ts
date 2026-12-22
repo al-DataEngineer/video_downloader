@@ -115,4 +115,68 @@ describe("normalizeRapidApiPayload", () => {
       }
     }
   });
+
+  it("normalizes Instagram /fetch response with thumbnail_url, caption, width/height, and download_url", () => {
+    const raw = {
+      ok: true,
+      id: "DRsmm9UjKfH",
+      source: "instagram.com",
+      type: "video",
+      download_url: "https://scontent-vie1-1.cdninstagram.com/o1/v/t2/f2/sample.mp4",
+      width: 716,
+      height: 954,
+      thumbnail_url: "https://scontent-vie1-1.cdninstagram.com/v/t51/thumb.jpg",
+      duration: 46,
+      caption: "Ferrari 296 GTS top speed run. #ferrari",
+    };
+
+    const result = normalizeRapidApiPayload(raw, {
+      sourceUrl: "https://www.instagram.com/p/DRsmm9UjKfH/",
+      platform: "instagram",
+      providerName: "rapidapi-primary",
+    });
+
+    expect(result.platform).toBe("instagram");
+    expect(result.title).toBe("Ferrari 296 GTS top speed run. #ferrari");
+    expect(result.thumbnailUrl).toBe(
+      "https://scontent-vie1-1.cdninstagram.com/v/t51/thumb.jpg"
+    );
+    expect(result.durationSeconds).toBe(46);
+    expect(result.formats).toHaveLength(1);
+    expect(result.formats[0]?.kind).toBe("video");
+    expect(result.formats[0]?.quality).toBe("716p");
+    expect(result.formats[0]?.container).toBe("mp4");
+  });
+
+  it("normalizes YouTube /youtube/download response with filename and thumbnails.max", () => {
+    const raw = {
+      ok: true,
+      video_id: "6dG1WWjew8s",
+      duration: null,
+      filename: "LITVINOV FIT (1080p, h264).mp4",
+      download_url: "https://api.fastsaver.io/v1/tunnel?id=bf16a2c3",
+      thumbnails: {
+        low: "https://i.ytimg.com/vi/6dG1WWjew8s/mqdefault.jpg",
+        max: "https://i.ytimg.com/vi/6dG1WWjew8s/maxresdefault.jpg",
+      },
+    };
+
+    const result = normalizeRapidApiPayload(raw, {
+      sourceUrl: "https://www.youtube.com/watch?v=6dG1WWjew8s",
+      platform: "youtube",
+      providerName: "rapidapi-primary",
+    });
+
+    expect(result.platform).toBe("youtube");
+    expect(result.title).toBe("LITVINOV FIT (1080p, h264)");
+    expect(result.thumbnailUrl).toBe(
+      "https://i.ytimg.com/vi/6dG1WWjew8s/maxresdefault.jpg"
+    );
+    expect(result.durationSeconds).toBeNull();
+    expect(result.formats).toHaveLength(1);
+    expect(result.formats[0]?.quality).toBe("1080p");
+    expect(result.formats[0]?.url).toBe(
+      "https://api.fastsaver.io/v1/tunnel?id=bf16a2c3"
+    );
+  });
 });

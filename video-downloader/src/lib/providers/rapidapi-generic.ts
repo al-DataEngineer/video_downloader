@@ -245,7 +245,11 @@ export function normalizeRapidApiPayload(
       : rawPayload;
 
   // Detect explicit error flags in HTTP 200 payloads (common on RapidAPI)
-  const errorFlag = rawPayload.error === true || envelope.error === true;
+  const errorFlag =
+    rawPayload.error === true ||
+    envelope.error === true ||
+    rawPayload.ok === false ||
+    envelope.ok === false;
   const rawCode = rawPayload.code;
   const codeField =
     typeof rawCode === "number" && Number.isFinite(rawCode)
@@ -272,11 +276,17 @@ export function normalizeRapidApiPayload(
     throw new AppError(ErrorCode.PROVIDER_UNAVAILABLE);
   }
 
+  const rawFilename = asString(envelope.filename);
+  const cleanedFilenameTitle = rawFilename
+    ? rawFilename.replace(/\.(mp4|webm|mkv|mov|mp3|m4a)$/i, "").trim()
+    : null;
+
   const title =
     asString(envelope.title) ??
     asString(envelope.desc) ??
     asString(envelope.caption) ??
     asString(envelope.description) ??
+    cleanedFilenameTitle ??
     `Video ${context.platform.toUpperCase()}`;
 
   const author =
@@ -288,8 +298,16 @@ export function normalizeRapidApiPayload(
     asString(envelope.channel) ??
     null;
 
+  const thumbnailsObj = isRecord(envelope.thumbnails) ? envelope.thumbnails : null;
   const thumbnailUrl =
     safeHttpUrl(envelope.thumbnail) ??
+    safeHttpUrl(envelope.thumbnail_url) ??
+    (thumbnailsObj
+      ? safeHttpUrl(thumbnailsObj.max) ??
+        safeHttpUrl(thumbnailsObj.high) ??
+        safeHttpUrl(thumbnailsObj.medium) ??
+        safeHttpUrl(thumbnailsObj.low)
+      : null) ??
     safeHttpUrl(envelope.cover) ??
     safeHttpUrl(envelope.origin_cover) ??
     safeHttpUrl(envelope.picture) ??
@@ -366,11 +384,27 @@ export function normalizeRapidApiPayload(
     });
   }
   if (envelope.download_url || envelope.video_url) {
+    const filenameQualityMatch = rawFilename?.match(/\b(\d{3,4}p)\b/i);
+    const widthNum = asNumber(envelope.width);
+    const heightNum = asNumber(envelope.height);
+    const resolvedQuality = filenameQualityMatch?.[1]
+      ? filenameQualityMatch[1]
+      : widthNum && heightNum
+        ? `${Math.round(Math.min(widthNum, heightNum))}p`
+        : "HD";
+    const rawFlatType = asString(envelope.type);
+    const flatKind =
+      rawFlatType && /audio|mp3|m4a/i.test(rawFlatType) ? "audio" : "video";
+    const flatContainer = inferContainer(
+      null,
+      safeHttpUrl(envelope.download_url ?? envelope.video_url) ?? "",
+      flatKind
+    );
     pushFormat(formats, seenUrls, {
       url: envelope.download_url ?? envelope.video_url,
-      quality: "HD",
-      container: "mp4",
-      type: "video",
+      quality: resolvedQuality,
+      container: flatContainer,
+      type: flatKind,
       hasAudio: true,
       isWatermarkFree: true,
     });
@@ -419,6 +453,26 @@ export class RapidApiGenericProvider implements MediaProvider {
 
     try {
       let requestUrl = this.config.endpointUrl;
+      let effectiveMethod = this.config.method;
+      let postBody: Record<string, string> = {
+        [this.config.urlParam]: input.url,
+      };
+
+      // Multi-platform endpoint routing for instagram-downloader-download-instagram-videos-stories1
+      if (
+        input.platform === "youtube" &&
+        this.config.host.toLowerCase() ===
+          "instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com" &&
+        /\/fetch\/?$/i.test(this.config.endpointUrl)
+      ) {
+        requestUrl = this.config.endpointUrl.replace(
+          /\/fetch\/?$/i,
+          "/youtube/download"
+        );
+        effectiveMethod = "POST";
+        postBody = { url: input.url, format: "1080p" };
+      }
+
       const headers: Record<string, string> = {
         "X-RapidAPI-Key": this.config.apiKey,
         "X-RapidAPI-Host": this.config.host,
@@ -426,19 +480,19 @@ export class RapidApiGenericProvider implements MediaProvider {
       };
 
       const init: RequestInit = {
-        method: this.config.method,
+        method: effectiveMethod,
         headers,
         signal: controller.signal,
         cache: "no-store",
       };
 
-      if (this.config.method === "GET") {
-        const parsed = new URL(this.config.endpointUrl);
+      if (effectiveMethod === "GET") {
+        const parsed = new URL(requestUrl);
         parsed.searchParams.set(this.config.urlParam, input.url);
         requestUrl = parsed.toString();
       } else {
         headers["Content-Type"] = "application/json";
-        init.body = JSON.stringify({ [this.config.urlParam]: input.url });
+        init.body = JSON.stringify(postBody);
       }
 
       const response = await fetch(requestUrl, init);

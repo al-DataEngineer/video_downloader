@@ -32,6 +32,7 @@ const securityHeaders = [
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' https: data: blob:",
+      "media-src 'self' https: blob:",
       "font-src 'self' https://fonts.gstatic.com data:",
       "connect-src 'self' https:",
       "frame-ancestors 'none'",

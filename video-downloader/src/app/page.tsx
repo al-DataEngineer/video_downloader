@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { DesktopLiveBackground } from "@/components/DesktopLiveBackground";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { FormatTabs } from "@/components/FormatTabs";
 import { Header } from "@/components/Header";
@@ -198,7 +199,8 @@ export default function HomePage() {
   }, [honeypot, isFetchingYoutubeMp3, notify, result]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      <DesktopLiveBackground />
       <Header />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">

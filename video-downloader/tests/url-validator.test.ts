@@ -27,10 +27,32 @@ describe("validateMediaUrl", () => {
     expect(
       validateMediaUrl("https://www.instagram.com/reel/CxYZ123/?igsh=abc").platform
     ).toBe("instagram");
+    expect(
+      validateMediaUrl("https://www.instagram.com/p/DRsmm9UjKfH/").platform
+    ).toBe("instagram");
     expect(validateMediaUrl("https://fb.watch/abcd1234/").platform).toBe("facebook");
+    expect(
+      validateMediaUrl("https://www.facebook.com/watch/?v=123456789").platform
+    ).toBe("facebook");
     expect(
       validateMediaUrl("https://x.com/user/status/987654321?s=20").platform
     ).toBe("x");
+    expect(
+      validateMediaUrl("https://twitter.com/user/status/987654321").platform
+    ).toBe("x");
+    expect(
+      validateMediaUrl("https://vt.tiktok.com/ZS1234567/").platform
+    ).toBe("tiktok");
+    expect(
+      validateMediaUrl("https://www.youtube.com/shorts/abcDEF12345").platform
+    ).toBe("youtube");
+  });
+
+  it("rejects empty, malformed, and non-video URLs", () => {
+    expect(() => validateMediaUrl("")).toThrow();
+    expect(() => validateMediaUrl("   ")).toThrow();
+    expect(() => validateMediaUrl("bukan-url")).toThrow();
+    expect(() => validateMediaUrl("https://google.com/search?q=video")).toThrow();
   });
 
   it("upgrades http to https for canonical URL", () => {

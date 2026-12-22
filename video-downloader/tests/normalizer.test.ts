@@ -229,4 +229,42 @@ describe("normalizeRapidApiPayload", () => {
     expect(result.formats[0]?.label).toBe("Audio Asli (MP3)");
     expect(result.title).toBe("LITVINOV FIT");
   });
+
+  it("handles HTTP 200 payload with ok: false gracefully", () => {
+    try {
+      normalizeRapidApiPayload(
+        { ok: false, message: "Video not found" },
+        {
+          sourceUrl: "https://www.instagram.com/p/invalid/",
+          platform: "instagram",
+          providerName: "rapidapi-primary",
+        }
+      );
+      expect.fail("Should have thrown");
+    } catch (error) {
+      expect(isAppError(error)).toBe(true);
+      if (isAppError(error)) {
+        expect(error.code).toBe(ErrorCode.MEDIA_NOT_FOUND);
+      }
+    }
+  });
+
+  it("handles minimal payload without title, thumbnail, or duration", () => {
+    const result = normalizeRapidApiPayload(
+      {
+        ok: true,
+        download_url: "https://cdn.example.com/clip.mp4",
+      },
+      {
+        sourceUrl: "https://x.com/user/status/123",
+        platform: "x",
+        providerName: "rapidapi-primary",
+      }
+    );
+
+    expect(result.title).toBe("Video X");
+    expect(result.thumbnailUrl).toBeNull();
+    expect(result.durationSeconds).toBeNull();
+    expect(result.formats).toHaveLength(1);
+  });
 });

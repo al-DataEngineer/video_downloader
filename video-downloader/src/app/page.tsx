@@ -14,10 +14,8 @@ import {
   clearSessionMediaCache,
   ClientApiError,
   extractMedia,
-  fetchHealth,
 } from "@/lib/client/api";
 import type {
-  HealthResponse,
   MediaFormat,
   NormalizedMediaResult,
 } from "@/types/media";
@@ -38,8 +36,6 @@ export default function HomePage() {
     retryable?: boolean;
   } | null>(null);
 
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [healthLoading, setHealthLoading] = useState(true);
   const [legalOpen, setLegalOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [autoClearCountdown, setAutoClearCountdown] = useState<number | null>(null);
@@ -82,14 +78,7 @@ export default function HomePage() {
   );
 
   useEffect(() => {
-    let active = true;
-    fetchHealth().then((data) => {
-      if (!active) return;
-      setHealth(data);
-      setHealthLoading(false);
-    });
     return () => {
-      active = false;
       cancelAutoClear();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
@@ -210,7 +199,7 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header health={health} healthLoading={healthLoading} />
+      <Header />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
         <section className="mx-auto max-w-2xl space-y-3 text-center">

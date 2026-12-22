@@ -4,12 +4,13 @@
   "regions": ["sin1"],
   "functions": {
     "src/app/api/v1/extract/route.ts": {
-      "maxDuration": 25,
-      "memory": 512
+      "maxDuration": 25
     },
     "src/app/api/v1/health/route.ts": {
-      "maxDuration": 10,
-      "memory": 256
+      "maxDuration": 10
+    },
+    "src/app/api/v1/media-proxy/route.ts": {
+      "maxDuration": 25
     }
   }
 }

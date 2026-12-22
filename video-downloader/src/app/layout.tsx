@@ -9,9 +9,27 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Video Downloader — Unduh Video Cepat Tanpa Simpan Data",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      "https://video-downloader-kappa-nine.vercel.app"
+  ),
+  title: "Video Downloader — Unduh Video & Audio MP3",
   description:
-    "Unduh video publik dari TikTok, Instagram, Facebook, X/Twitter, dan YouTube dengan cepat langsung di browser. Tanpa database, tanpa watermark, ramah privasi.",
+    "Unduh video HD maupun audio MP3 dari tautan publik TikTok, Instagram, Facebook, X/Twitter, dan YouTube dalam sekali klik. Cepat, bersih, dan ramah privasi.",
+  openGraph: {
+    title: "Video Downloader — Unduh Video & Audio MP3",
+    description:
+      "Unduh video HD maupun audio MP3 dari TikTok, Instagram, Facebook, X/Twitter, dan YouTube dalam sekali klik.",
+    type: "website",
+    locale: "id_ID",
+    siteName: "Video Downloader",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Video Downloader — Unduh Video & Audio MP3",
+    description:
+      "Unduh video HD maupun audio MP3 dari TikTok, Instagram, Facebook, X/Twitter, dan YouTube.",
+  },
   robots: {
     index: true,
     follow: true,

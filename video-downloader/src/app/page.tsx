@@ -1,0 +1,297 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ErrorBanner } from "@/components/ErrorBanner";
+import { FormatTabs } from "@/components/FormatTabs";
+import { Header } from "@/components/Header";
+import { LegalModal } from "@/components/LegalModal";
+import { ResultSkeleton } from "@/components/ResultSkeleton";
+import { Toast, type ToastMessage, type ToastTone } from "@/components/Toast";
+import { UrlForm } from "@/components/UrlForm";
+import { VideoCard } from "@/components/VideoCard";
+import {
+  clearSessionMediaCache,
+  ClientApiError,
+  extractMedia,
+  fetchHealth,
+} from "@/lib/client/api";
+import type {
+  HealthResponse,
+  MediaFormat,
+  NormalizedMediaResult,
+} from "@/types/media";
+
+const AUTO_CLEAR_DELAY_MS = 4500;
+
+export default function HomePage() {
+  const [url, setUrl] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [result, setResult] = useState<NormalizedMediaResult | null>(null);
+  const [cacheStatus, setCacheStatus] = useState<"hit" | "coalesced" | "miss">("miss");
+  const [errorState, setErrorState] = useState<{
+    message: string;
+    code?: string;
+    retryable?: boolean;
+  } | null>(null);
+
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [healthLoading, setHealthLoading] = useState(true);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [autoClearCountdown, setAutoClearCountdown] = useState<number | null>(null);
+
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const notify = useCallback((tone: ToastTone, text: string) => {
+    setToast({ id: Date.now(), tone, text });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 4000);
+  }, []);
+
+  const cancelAutoClear = useCallback(() => {
+    if (clearTimerRef.current) {
+      clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+    }
+    setAutoClearCountdown(null);
+  }, []);
+
+  const resetAll = useCallback(
+    (options?: { showToast?: boolean }) => {
+      cancelAutoClear();
+      setUrl("");
+      setResult(null);
+      setErrorState(null);
+      setCacheStatus("miss");
+      clearSessionMediaCache();
+      if (options?.showToast) {
+        notify("info", "Form & hasil dibersihkan otomatis demi privasimu.");
+      }
+    },
+    [cancelAutoClear, notify]
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchHealth().then((data) => {
+      if (!active) return;
+      setHealth(data);
+      setHealthLoading(false);
+    });
+    return () => {
+      active = false;
+      cancelAutoClear();
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, [cancelAutoClear]);
+
+  const handleExtract = useCallback(
+    async (bypassSessionCache = false) => {
+      const targetUrl = url.trim();
+      if (!targetUrl) return;
+
+      cancelAutoClear();
+      setIsLoading(true);
+      setErrorState(null);
+
+      try {
+        const response = await extractMedia(targetUrl, {
+          website: honeypot,
+          bypassSessionCache,
+        });
+        setResult(response.data);
+        setCacheStatus(response.meta.cacheStatus);
+      } catch (error) {
+        setResult(null);
+        if (error instanceof ClientApiError) {
+          setErrorState({
+            message: error.message,
+            code: error.code,
+            retryable: error.retryable,
+          });
+        } else {
+          setErrorState({
+            message: "Terjadi kesalahan tidak terduga. Silakan coba lagi.",
+            retryable: true,
+          });
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [cancelAutoClear, honeypot, url]
+  );
+
+  const handleDownloadStarted = useCallback(
+    (format: MediaFormat) => {
+      cancelAutoClear();
+      notify(
+        "success",
+        `Unduhan ${format.quality} (${format.container.toUpperCase()}) dimulai. Form akan dibersihkan otomatis.`
+      );
+
+      let secondsLeft = Math.ceil(AUTO_CLEAR_DELAY_MS / 1000);
+      setAutoClearCountdown(secondsLeft);
+
+      countdownIntervalRef.current = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+          setAutoClearCountdown(secondsLeft);
+        }
+      }, 1000);
+
+      clearTimerRef.current = setTimeout(() => {
+        resetAll({ showToast: true });
+      }, AUTO_CLEAR_DELAY_MS);
+    },
+    [cancelAutoClear, notify, resetAll]
+  );
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header health={health} healthLoading={healthLoading} />
+
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+        <section className="mx-auto max-w-2xl space-y-3 text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/50 dark:text-sky-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            Tanpa Database · Langsung dari Browser
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            Unduh Video Favoritmu{" "}
+            <span className="bg-gradient-to-r from-sky-600 to-indigo-500 bg-clip-text text-transparent">
+              Tanpa Ribet
+            </span>
+          </h1>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            Tempel tautan video publik dari TikTok, Instagram, Facebook, X/Twitter,
+            atau YouTube untuk mendapatkan pilihan kualitas HD &amp; audio bersih.
+          </p>
+        </section>
+
+        <section>
+          <UrlForm
+            url={url}
+            honeypot={honeypot}
+            isLoading={isLoading}
+            onUrlChange={(value) => {
+              setUrl(value);
+              if (errorState) setErrorState(null);
+            }}
+            onHoneypotChange={setHoneypot}
+            onSubmit={() => handleExtract(false)}
+            onClear={() => resetAll()}
+            onPasteError={(msg) => notify("error", msg)}
+          />
+        </section>
+
+        {errorState && (
+          <section className="animate-fade-in">
+            <ErrorBanner
+              message={errorState.message}
+              code={errorState.code}
+              retryable={errorState.retryable}
+              onRetry={() => handleExtract(true)}
+            />
+          </section>
+        )}
+
+        {isLoading && (
+          <section>
+            <ResultSkeleton />
+          </section>
+        )}
+
+        {!isLoading && result && (
+          <section className="animate-fade-in space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6">
+            {autoClearCountdown !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                <span>
+                  Unduhan dimulai. Hasil &amp; kolom input akan dibersihkan otomatis
+                  dalam <strong>{autoClearCountdown} detik</strong>.
+                </span>
+                <button
+                  type="button"
+                  onClick={cancelAutoClear}
+                  className="font-semibold underline underline-offset-2 hover:opacity-80"
+                >
+                  Batalkan
+                </button>
+              </div>
+            )}
+
+            <VideoCard
+              media={result}
+              cacheStatus={cacheStatus}
+              onReset={() => resetAll()}
+              onNotify={notify}
+            />
+
+            <FormatTabs
+              title={result.title}
+              formats={result.formats}
+              onDownloadStarted={handleDownloadStarted}
+              onNotify={notify}
+            />
+          </section>
+        )}
+
+        <section className="mt-2 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <Zap className="mb-2 h-5 w-5 text-sky-600 dark:text-sky-400" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Super Cepat &amp; Hemat Kuota
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Didukung cache pintar &amp; deduplikasi permintaan agar hasil muncul instan.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <ShieldCheck className="mb-2 h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Privasi Utama
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Tidak menyimpan file video, tidak ada riwayat database, dan otomatis bersih.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <Sparkles className="mb-2 h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Anti-403 Fallback
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Jika browser memblokir unduhan otomatis, tersedia tombol buka langsung &amp; salin link.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200/80 bg-white/60 dark:border-slate-800/80 dark:bg-slate-950/60">
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:px-6">
+          <p>
+            © {new Date().getFullYear()} Video Downloader · Zero-Database Serverless App
+          </p>
+          <button
+            type="button"
+            onClick={() => setLegalOpen(true)}
+            className="font-medium text-slate-600 underline-offset-4 transition hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
+          >
+            Ketentuan Penggunaan &amp; DMCA
+          </button>
+        </div>
+      </footer>
+
+      <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
+    </div>
+  );
+}

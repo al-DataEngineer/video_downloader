@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "functions": {
+    "src/app/api/v1/extract/route.ts": {
+      "maxDuration": 25,
+      "memory": 512
+    },
+    "src/app/api/v1/health/route.ts": {
+      "maxDuration": 10,
+      "memory": 256
+    }
+  }
+}

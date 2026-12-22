@@ -8,6 +8,41 @@ interface LegalModalProps {
   onClose: () => void;
 }
 
+const LEGAL_SECTIONS = [
+  {
+    title: "1. Sifat & Ruang Lingkup Layanan",
+    body: "Video Downloader merupakan alat bantu teknis berbasis web yang memfasilitasi akses unduhan terhadap tautan media yang bersifat publik. Layanan ini bersifat independen dan tidak berafiliasi dengan, disponsori oleh, atau didukung secara resmi oleh TikTok, Instagram, Facebook/Meta, X/Twitter, maupun YouTube/Google. Seluruh merek dagang dan logo merupakan milik pemegang hak masing-masing.",
+  },
+  {
+    title: "2. Tanpa Penyimpanan Media & Data (Zero-Persistence)",
+    body: "Kami tidak meng-host, menyimpan, mengarsipkan, atau mengindeks file video maupun audio di server atau database kami. Proses ekstraksi hanya meneruskan tautan sementara langsung dari penyedia sumber ke perangkat pengguna. Untuk fitur konversi Audio (MP3) dari platform tanpa tautan audio terpisah, pemrosesan dilakukan sepenuhnya di memori browser pengguna menggunakan token proxy bertanda tangan kriptografi (berlaku 10 menit, batas maksimal 40 MB) tanpa menyimpan file di server. Kolom input dan hasil otomatis dibersihkan di sisi klien setelah unduhan dimulai.",
+  },
+  {
+    title: "3. Penggunaan yang Diizinkan & Larangan",
+    body: "Dengan menggunakan layanan ini, Anda menyatakan dan menyetujui bahwa Anda hanya akan mengunduh konten milik Anda sendiri, konten berlisensi bebas (seperti Creative Commons/Domain Publik), atau konten yang telah memperoleh izin tertulis dari pemilik hak cipta. Dilarang keras menggunakan layanan ini untuk mengakses konten privat, melewati pembatasan akses (DRM/paywall), melakukan pengambilan data massal otomatis (scraping/bot), melanggar ketentuan layanan platform sumber, atau mendistribusikan ulang konten secara komersial tanpa izin.",
+  },
+  {
+    title: "4. Hak Kekayaan Intelektual & Tanggung Jawab Pengguna",
+    body: "Seluruh hak cipta, hak distribusi, dan hak kekayaan intelektual atas konten yang diakses melalui layanan ini tetap sepenuhnya berada pada kreator atau pemegang hak yang sah. Pengunduhan file tidak memberikan hak kepemilikan ataupun lisensi distribusi ulang. Anda bertanggung jawab penuh secara hukum atas penggunaan, penyimpanan, dan penyebaran setiap file yang Anda unduh melalui perangkat Anda.",
+  },
+  {
+    title: "5. Privasi, Keamanan & Pembatasan Kuota",
+    body: "Layanan ini menerapkan perlindungan keamanan teknis termasuk validasi domain, pencegahan SSRF, penyensoran parameter pelacakan URL, pembatasan laju permintaan (rate limit), serta kuota penggunaan wajar untuk menjaga stabilitas sistem. Kami tidak menggunakan cookie pelacakan iklan dan tidak menyimpan riwayat tautan pribadi pengguna. Log teknis sistem yang bersifat sementara hanya mencatat status operasional secara anonim (tanpa alamat IP utuh maupun tautan lengkap).",
+  },
+  {
+    title: "6. Batasan Tanggung Jawab & Ketersediaan Layanan",
+    body: "Layanan disediakan “sebagaimana adanya” (as is) dan “sebagaimana tersedia” (as available) tanpa jaminan eksplisit maupun tersirat terkait ketersediaan tanpa gangguan, keakuratan metadata, kualitas media, atau dukungan permanen terhadap platform pihak ketiga tertentu. Pengelola tidak bertanggung jawab atas kerugian langsung maupun tidak langsung yang timbul akibat penggunaan, keterlambatan, kegagalan unduhan, atau penyalahgunaan layanan oleh pengguna.",
+  },
+  {
+    title: "7. Pemberitahuan & Prosedur DMCA",
+    body: "Kami menghormati hak kekayaan intelektual seluruh kreator dan penerbit. Karena layanan ini tidak menyimpan atau meng-host file media apa pun di servernya, permintaan penghapusan konten permanen harus diajukan langsung kepada platform sumber tempat media tersebut dihosting (misalnya TikTok, Instagram, Facebook, X, atau YouTube). Apabila Anda adalah pemilik hak cipta yang ingin melaporkan dugaan penyalahgunaan layanan atau meminta pemblokiran domain/tautan tertentu pada sistem kami, harap sertakan bukti kepemilikan hak cipta yang sah beserta URL spesifik yang dimaksud saat menghubungi pengelola situs.",
+  },
+  {
+    title: "8. Perubahan Ketentuan",
+    body: "Pengelola berhak memperbarui atau menyesuaikan Syarat & Ketentuan ini sewaktu-waktu tanpa pemberitahuan sebelumnya sesuai perubahan teknis, kebijakan platform sumber, maupun ketentuan hukum yang berlaku. Penggunaan berkelanjutan atas layanan ini dianggap sebagai persetujuan Anda terhadap versi ketentuan terbaru.",
+  },
+] as const;
+
 export function LegalModal({ open, onClose }: LegalModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -25,27 +60,27 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="legal-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
               <h2
                 id="legal-modal-title"
-                className="text-base font-bold text-slate-900 dark:text-white"
+                className="text-base font-bold text-slate-900 dark:text-white sm:text-lg"
               >
-                Ketentuan Penggunaan &amp; DMCA
+                Syarat, Ketentuan &amp; Kebijakan DMCA
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Kebijakan privasi, hak cipta, dan penggunaan wajar
+                Terakhir diperbarui: Desember 2026 · Penggunaan wajar, privasi &amp; hak cipta
               </p>
             </div>
           </div>
@@ -59,40 +94,35 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
           </button>
         </div>
 
-        <div className="space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          <p>
-            <strong className="text-slate-900 dark:text-white">
-              1. Tanpa Penyimpanan File:
-            </strong>{" "}
-            Aplikasi ini tidak menyimpan video, audio, maupun riwayat tautan pengguna di
-            server atau database. Semua proses ekstraksi hanya meneruskan tautan publik
-            dari penyedia sumber langsung ke perangkatmu.
+        <div className="space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+            Harap baca ketentuan berikut dengan saksama sebelum menggunakan layanan ini.
+            Dengan memasukkan tautan atau mengunduh media melalui situs ini, Anda dianggap
+            telah membaca, memahami, dan menyetujui seluruh ketentuan di bawah ini.
           </p>
-          <p>
-            <strong className="text-slate-900 dark:text-white">
-              2. Hak Cipta &amp; Tanggung Jawab:
-            </strong>{" "}
-            Gunakan layanan ini hanya untuk mengunduh konten milikmu sendiri, konten
-            berlisensi bebas, atau konten yang telah mendapat izin dari pemilik hak cipta.
-            Segala bentuk distribusi ulang tanpa izin bukan merupakan tanggung jawab pengelola.
-          </p>
-          <p>
-            <strong className="text-slate-900 dark:text-white">
-              3. Pemberitahuan DMCA:
-            </strong>{" "}
-            Jika kamu adalah pemilik hak cipta dan yakin suatu tautan atau layanan melanggar
-            ketentuanmu, harap hubungi platform sumber tempat video tersebut dihosting karena
-            kami tidak meng-host file media apa pun.
-          </p>
+
+          {LEGAL_SECTIONS.map((section) => (
+            <div key={section.title} className="space-y-1">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                {section.title}
+              </h3>
+              <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+                {section.body}
+              </p>
+            </div>
+          ))}
         </div>
 
-        <div className="mt-6 flex justify-end">
+        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 dark:border-slate-800">
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            Berlaku untuk seluruh fitur unduhan video &amp; audio.
+          </p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 items-center justify-center rounded-xl bg-slate-900 px-5 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 px-5 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
           >
-            Mengerti
+            Saya Mengerti
           </button>
         </div>
       </div>

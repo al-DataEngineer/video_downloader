@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, DownloadCloud, Share2 } from "lucide-react";
+import { Check, DownloadCloud, MessageSquarePlus, Share2 } from "lucide-react";
 import type { HealthResponse } from "@/types/media";
 
 interface HeaderProps {
   health?: HealthResponse | null;
   healthLoading?: boolean;
+  onOpenFeedback?: () => void;
 }
 
 const APP_VERSION = "v2.0";
@@ -39,7 +40,7 @@ async function copyTextReliable(text: string): Promise<boolean> {
   }
 }
 
-export function Header(_props: HeaderProps) {
+export function Header({ onOpenFeedback }: HeaderProps) {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
@@ -107,6 +108,19 @@ export function Header(_props: HeaderProps) {
             <span className="h-1.5 w-1.5 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.85)]" />
             {APP_VERSION}
           </span>
+
+          {/* Mobile Feedback Icon Button (replaces floating button on phones) */}
+          {onOpenFeedback && (
+            <button
+              type="button"
+              onClick={onOpenFeedback}
+              title="Kasih Masukan Anda"
+              aria-label="Kasih Masukan Anda"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-green-400/55 bg-slate-900/75 text-green-300 transition hover:border-green-300 hover:bg-green-500/20 active:scale-95 md:hidden"
+            >
+              <MessageSquarePlus className="h-4 w-4" />
+            </button>
+          )}
 
           {/* Quick Share Website Button */}
           <button

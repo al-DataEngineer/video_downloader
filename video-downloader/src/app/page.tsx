@@ -51,7 +51,7 @@ export default function LandingPage() {
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-clip md:fixed">
         <DesktopLiveBackground />
       </div>
-      <Header />
+      <Header onOpenFeedback={() => setFeedbackOpen(true)} />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-3.5 px-4 py-2 sm:gap-10 sm:px-6 sm:py-16">
         {/* Hero adapting harmoniously to both mobile moonlit & desktop sunset live wallpapers */}
@@ -127,11 +127,11 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Floating Feedback Button */}
+      {/* Floating Feedback Button (desktop only; moved to navbar icon on mobile) */}
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="absolute bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 md:fixed md:bottom-28 md:right-6 md:gap-2 md:px-4 md:py-2.5 md:text-sm"
+        className="hidden md:fixed md:bottom-28 md:right-6 md:z-40 md:inline-flex md:items-center md:gap-2 md:rounded-full md:border md:border-green-400/75 md:bg-slate-950/65 md:px-4 md:py-2.5 md:text-sm md:font-semibold md:text-green-300 md:shadow-lg md:shadow-black/35 md:backdrop-blur-md md:transition md:hover:-translate-y-0.5 md:hover:bg-green-500 md:hover:text-white md:active:scale-95"
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

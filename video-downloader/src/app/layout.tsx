@@ -59,7 +59,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen font-sans selection:bg-sky-500/20 selection:text-sky-900 dark:selection:text-sky-100">
+      <body className="min-h-[100dvh] font-sans selection:bg-sky-500/20 selection:text-sky-900 dark:selection:text-sky-100">
         {children}
       </body>
     </html>

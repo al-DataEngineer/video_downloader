@@ -47,7 +47,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="relative flex h-[100svh] max-h-[100svh] flex-col overflow-clip md:h-auto md:max-h-none md:min-h-screen md:overflow-visible">
+    <div className="relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-clip md:h-auto md:max-h-none md:min-h-[100dvh] md:overflow-visible">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-clip md:fixed">
         <DesktopLiveBackground />
       </div>

@@ -47,15 +47,15 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col">
+    <div className="relative flex h-[100dvh] flex-col overflow-hidden md:h-auto md:min-h-screen md:overflow-visible">
       <DesktopLiveBackground />
       <Header />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-10 px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-5 px-4 py-4 sm:gap-10 sm:px-6 sm:py-16">
         {/* Hero adapting harmoniously to both mobile moonlit & desktop sunset live wallpapers */}
-        <section className="mx-auto max-w-2xl space-y-5 text-center">
+        <section className="mx-auto max-w-2xl space-y-2.5 text-center sm:space-y-5">
           <h1
-            className="animate-enter-smooth text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)] sm:text-5xl"
+            className="animate-enter-smooth text-[26px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)] sm:text-5xl"
             style={{ animationDelay: "40ms" }}
           >
             Unduh Video &amp; Audio MP3{" "}
@@ -65,7 +65,7 @@ export default function LandingPage() {
           </h1>
 
           <p
-            className="animate-enter-smooth text-sm leading-relaxed text-slate-100/95 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base"
+            className="animate-enter-smooth text-[13px] leading-snug text-slate-100/95 drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base sm:leading-relaxed"
             style={{ animationDelay: "150ms" }}
           >
             Tempel tautan dari TikTok, Instagram, Facebook, X, atau YouTube —
@@ -73,12 +73,12 @@ export default function LandingPage() {
           </p>
 
           <div
-            className="animate-enter-smooth pt-2"
+            className="animate-enter-smooth pt-1 sm:pt-2"
             style={{ animationDelay: "250ms" }}
           >
             <Link
               href="/download"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-green-400/90 bg-green-500 px-8 text-sm font-semibold text-white shadow-lg shadow-green-500/30 transition hover:-translate-y-0.5 hover:bg-green-600 active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-green-400/90 bg-green-500 px-7 text-sm font-semibold text-white shadow-lg shadow-green-500/30 transition hover:-translate-y-0.5 hover:bg-green-600 active:scale-[0.98] sm:h-12 sm:px-8"
             >
               Mulai Download
               <ArrowRight className="h-4 w-4" />
@@ -86,30 +86,32 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 3 Frosted Glass Feature Cards (comfortable & legible on both mobile & desktop) */}
-        <section className="grid gap-4 sm:grid-cols-3">
+        {/* 3 Frosted Glass Feature Cards (compact on mobile to fit 100dvh, spacious on desktop) */}
+        <section className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
           {FEATURES.map(({ icon: Icon, title, description }, index) => (
             <div
               key={title}
-              className="animate-enter-smooth rounded-2xl border border-green-400/60 bg-slate-950/58 p-5 shadow-xl shadow-black/30 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-green-300/90 hover:bg-slate-950/70"
+              className="animate-enter-smooth flex items-start gap-3 rounded-2xl border border-green-400/60 bg-slate-950/58 p-3.5 shadow-xl shadow-black/30 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-green-300/90 hover:bg-slate-950/70 sm:block sm:p-5"
               style={{ animationDelay: `${340 + index * 95}ms` }}
             >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/50 bg-green-500/15 text-green-300">
-                <Icon className="h-5 w-5" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-green-400/50 bg-green-500/15 text-green-300 sm:mb-3 sm:h-10 sm:w-10">
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <h2 className="text-sm font-semibold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
-                {title}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-200/90">
-                {description}
-              </p>
+              <div className="min-w-0">
+                <h2 className="text-[13px] font-semibold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] sm:text-sm">
+                  {title}
+                </h2>
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-200/90 sm:mt-1.5 sm:text-xs sm:leading-relaxed">
+                  {description}
+                </p>
+              </div>
             </div>
           ))}
         </section>
       </main>
 
       <footer className="border-t border-green-400/45 bg-slate-950/55 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-200/85 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-1 px-4 py-3 text-[11px] text-slate-200/85 sm:flex-row sm:gap-2 sm:px-6 sm:py-5 sm:text-xs">
           <p>
             © {new Date().getFullYear()} Video Downloader - dikembangkan oleh ALengine -web.app
           </p>
@@ -127,7 +129,7 @@ export default function LandingPage() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="fixed bottom-16 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-green-400/75 bg-slate-950/65 px-4 py-2.5 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-20 sm:right-6 sm:text-sm"
+        className="fixed bottom-16 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-20 sm:right-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

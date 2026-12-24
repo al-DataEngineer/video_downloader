@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   MessageSquarePlus,
@@ -46,35 +46,8 @@ export default function LandingPage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  // Hard-lock scroll on mobile Chrome while on the landing page (restored on unmount/desktop)
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const sync = () => {
-      if (mq.matches) {
-        document.documentElement.style.overflow = "hidden";
-        document.body.style.overflow = "hidden";
-        document.documentElement.style.overscrollBehavior = "none";
-        document.body.style.overscrollBehavior = "none";
-      } else {
-        document.documentElement.style.overflow = "";
-        document.body.style.overflow = "";
-        document.documentElement.style.overscrollBehavior = "";
-        document.body.style.overscrollBehavior = "";
-      }
-    };
-    sync();
-    mq.addEventListener("change", sync);
-    return () => {
-      mq.removeEventListener("change", sync);
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-      document.documentElement.style.overscrollBehavior = "";
-      document.body.style.overscrollBehavior = "";
-    };
-  }, []);
-
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden overscroll-none md:relative md:inset-auto md:min-h-screen md:overflow-visible">
+    <div className="relative flex min-h-[100svh] max-h-[100dvh] flex-col overflow-hidden overscroll-y-auto md:max-h-none md:min-h-screen md:overflow-visible">
       <DesktopLiveBackground />
       <Header />
 

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { MessageSquarePlus, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { DesktopLiveBackground } from "@/components/DesktopLiveBackground";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { FeedbackModal } from "@/components/FeedbackModal";
 import { FormatTabs } from "@/components/FormatTabs";
 import { Header } from "@/components/Header";
 import { LegalModal } from "@/components/LegalModal";
@@ -38,6 +39,7 @@ export default function HomePage() {
   } | null>(null);
 
   const [legalOpen, setLegalOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [autoClearCountdown, setAutoClearCountdown] = useState<number | null>(null);
 
@@ -340,6 +342,21 @@ export default function HomePage() {
         </div>
       </footer>
 
+      {/* Floating Feedback Button */}
+      <button
+        type="button"
+        onClick={() => setFeedbackOpen(true)}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border-2 border-green-400 bg-white px-4 py-2.5 text-xs font-semibold text-green-700 shadow-lg shadow-green-500/15 transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 dark:border-green-500 dark:bg-slate-900 dark:text-green-300 dark:hover:bg-green-500 dark:hover:text-white sm:text-sm"
+      >
+        <MessageSquarePlus className="h-4 w-4" />
+        <span>Kasih Masukan Anda</span>
+      </button>
+
+      <FeedbackModal
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        onNotify={notify}
+      />
       <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>

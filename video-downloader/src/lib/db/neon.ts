@@ -175,3 +175,143 @@ export async function deleteLogsByIds(ids: number[]): Promise<number> {
 
   return Array.isArray(rows) ? rows.length : 0;
 }
+
+export interface UserFeedbackInput {
+  category: string;
+  rating?: number | null;
+  name?: string | null;
+  message: string;
+}
+
+export interface UserFeedbackRow {
+  id: number;
+  category: string;
+  rating: number | null;
+  name: string | null;
+  message: string;
+  created_at: string;
+}
+
+let feedbackTableEnsured = false;
+
+async function ensureFeedbackTable(
+  sql: ReturnType<typeof getSqlClient> & object
+): Promise<void> {
+  if (feedbackTableEnsured) {
+    return;
+  }
+
+  await sql.query(
+    `CREATE TABLE IF NOT EXISTS user_feedback (
+      id BIGSERIAL PRIMARY KEY,
+      category VARCHAR(32) NOT NULL DEFAULT 'Saran Fitur',
+      rating SMALLINT CHECK (rating BETWEEN 1 AND 5),
+      name VARCHAR(80),
+      message TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`
+  );
+
+  feedbackTableEnsured = true;
+}
+
+/**
+ * Inserts a user feedback submission into `user_feedback`.
+ * Returns the inserted row ID, or `null` when `DATABASE_URL` is unset.
+ */
+export async function insertUserFeedback({
+  category,
+  rating,
+  name,
+  message,
+}: UserFeedbackInput): Promise<number | null> {
+  const sql = getSqlClient();
+  if (!sql) {
+    return null;
+  }
+
+  await ensureFeedbackTable(sql);
+
+  const safeCategory = category.slice(0, 32);
+  const safeName = name ? name.slice(0, 80) : null;
+  const safeRating =
+    typeof rating === "number" && rating >= 1 && rating <= 5 ? rating : null;
+
+  const rows = await sql.query(
+    `INSERT INTO user_feedback (category, rating, name, message)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id`,
+    [safeCategory, safeRating, safeName, message]
+  );
+
+  const first = Array.isArray(rows)
+    ? (rows[0] as Record<string, unknown> | undefined)
+    : undefined;
+  return first?.id !== undefined ? Number(first.id) : null;
+}
+
+/**
+ * Fetches up to `limit` (clamped 1..100) oldest rows from `user_feedback`.
+ * Returns an empty array when `DATABASE_URL` is not configured.
+ */
+export async function fetchPendingFeedback(
+  limit = 100
+): Promise<UserFeedbackRow[]> {
+  const sql = getSqlClient();
+  if (!sql) {
+    return [];
+  }
+
+  await ensureFeedbackTable(sql);
+
+  const safeLimit = Math.min(100, Math.max(1, Math.trunc(limit) || 100));
+
+  const rows = await sql.query(
+    `SELECT id, category, rating, name, message, created_at
+     FROM user_feedback
+     ORDER BY id ASC
+     LIMIT $1`,
+    [safeLimit]
+  );
+
+  return (rows as Record<string, unknown>[]).map((row) => ({
+    id: Number(row.id),
+    category: String(row.category),
+    rating:
+      row.rating === null || row.rating === undefined
+        ? null
+        : Number(row.rating),
+    name: row.name === null || row.name === undefined ? null : String(row.name),
+    message: String(row.message),
+    created_at:
+      row.created_at instanceof Date
+        ? row.created_at.toISOString()
+        : String(row.created_at),
+  }));
+}
+
+/**
+ * Deletes rows from `user_feedback` matching the given array of positive integer IDs.
+ * Returns the number of deleted rows (0 if `DATABASE_URL` is unset or `ids` is empty).
+ */
+export async function deleteFeedbackByIds(ids: number[]): Promise<number> {
+  if (ids.length === 0) {
+    return 0;
+  }
+
+  const sql = getSqlClient();
+  if (!sql) {
+    return 0;
+  }
+
+  await ensureFeedbackTable(sql);
+
+  const rows = await sql.query(
+    `DELETE FROM user_feedback
+     WHERE id = ANY($1::bigint[])
+     RETURNING id`,
+    [ids]
+  );
+
+  return Array.isArray(rows) ? rows.length : 0;
+}

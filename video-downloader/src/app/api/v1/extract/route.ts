@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getMediaCache } from "@/lib/cache/ttl-cache";
+import { insertDownloadLog } from "@/lib/db/neon";
 import { getServerEnv } from "@/lib/env";
 import { AppError, ErrorCode, toAppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -160,6 +161,23 @@ export async function POST(request: Request): Promise<NextResponse> {
       ),
       cached: cacheStatus !== "miss",
     };
+
+    // Non-fatal staging buffer logging to Neon PostgreSQL
+    try {
+      await insertDownloadLog({
+        url: validated.normalizedUrl,
+        platform: validated.platform,
+        title: responseData.title,
+        requestedFormat: requestedFormat ?? null,
+      });
+    } catch (dbError) {
+      logger.error("db.insert_download_log_failed", {
+        requestId,
+        platform: validated.platform,
+        error:
+          dbError instanceof Error ? dbError.message : "Unknown database error",
+      });
+    }
 
     logger.info("extract.success", {
       requestId,

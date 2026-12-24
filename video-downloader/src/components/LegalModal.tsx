@@ -60,27 +60,27 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="legal-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fade-in sm:p-6"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-3xl border-2 border-green-400 bg-white shadow-2xl dark:border-green-500/80 dark:bg-slate-900"
+        className="flex max-h-[76dvh] w-full max-w-[92vw] flex-col overflow-hidden rounded-3xl border border-green-400/55 bg-slate-950/80 shadow-2xl shadow-black/50 backdrop-blur-xl sm:max-h-[82dvh] sm:max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-green-400/70 px-6 py-5 dark:border-green-500/50">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-              <ShieldAlert className="h-5 w-5" />
+        <div className="flex items-start justify-between gap-3 border-b border-green-400/35 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-5">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-300 sm:h-10 sm:w-10">
+              <ShieldAlert className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <div>
               <h2
                 id="legal-modal-title"
-                className="text-base font-bold text-slate-900 dark:text-white sm:text-lg"
+                className="text-sm font-bold text-white sm:text-lg"
               >
                 Syarat, Ketentuan &amp; Kebijakan DMCA
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Terakhir diperbarui: Desember 2026 · Penggunaan wajar, privasi &amp; hak cipta
+              <p className="text-[11px] text-slate-300/85 sm:text-xs">
+                Terakhir diperbarui: Desember 2026 · Penggunaan wajar &amp; privasi
               </p>
             </div>
           </div>
@@ -88,14 +88,14 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="rounded-xl p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         </div>
 
-        <div className="space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          <p className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+        <div className="space-y-3.5 overflow-y-auto px-4 py-4 text-xs leading-relaxed text-slate-200/90 sm:space-y-4 sm:px-6 sm:py-5 sm:text-sm">
+          <p className="rounded-2xl border border-green-400/30 bg-slate-900/60 p-3 text-[11px] leading-relaxed text-slate-300 sm:p-3.5 sm:text-xs">
             Harap baca ketentuan berikut dengan saksama sebelum menggunakan layanan ini.
             Dengan memasukkan tautan atau mengunduh media melalui situs ini, Anda dianggap
             telah membaca, memahami, dan menyetujui seluruh ketentuan di bawah ini.
@@ -103,24 +103,24 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
 
           {LEGAL_SECTIONS.map((section) => (
             <div key={section.title} className="space-y-1">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-xs font-semibold text-green-300 sm:text-sm">
                 {section.title}
               </h3>
-              <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="text-[11.5px] leading-relaxed text-slate-200/90 sm:text-[13px]">
                 {section.body}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-green-400/70 px-6 py-4 dark:border-green-500/50">
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+        <div className="flex items-center justify-between gap-3 border-t border-green-400/35 px-4 py-3 sm:px-6 sm:py-4">
+          <p className="text-[10.5px] text-slate-300/75 sm:text-[11px]">
             Berlaku untuk seluruh fitur unduhan video &amp; audio.
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 px-5 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-green-400/70 bg-green-500 px-4 text-xs font-semibold text-white shadow-sm shadow-green-500/25 transition hover:bg-green-600 active:scale-[0.98] sm:h-10 sm:px-5"
           >
             Saya Mengerti
           </button>

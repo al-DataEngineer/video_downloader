@@ -206,7 +206,7 @@ export default function HomePage() {
       <Header />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-        <section className="mx-auto max-w-2xl space-y-3 text-center">
+        <section className="animate-enter-smooth mx-auto max-w-2xl space-y-3 text-center" style={{ animationDelay: "40ms" }}>
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-white md:drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-4xl">
             Unduh Video &amp; Audio{" "}
             <span className="bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent md:from-green-300 md:to-emerald-400">
@@ -219,7 +219,7 @@ export default function HomePage() {
           </p>
         </section>
 
-        <section>
+        <section className="animate-enter-smooth" style={{ animationDelay: "150ms" }}>
           <UrlForm
             url={url}
             honeypot={honeypot}
@@ -253,7 +253,7 @@ export default function HomePage() {
         )}
 
         {!isLoading && result && (
-          <section className="animate-fade-in space-y-5 rounded-3xl border-2 border-green-400 bg-white p-5 shadow-sm shadow-green-500/10 dark:border-green-500/80 dark:bg-slate-900 dark:shadow-none sm:p-6">
+          <section className="animate-fade-in space-y-5 rounded-3xl border-2 border-green-400 bg-white p-5 shadow-sm shadow-green-500/10 dark:border-green-500/80 dark:bg-slate-900 dark:shadow-none md:border-green-400/60 md:bg-slate-950/70 md:shadow-2xl md:shadow-black/40 md:backdrop-blur-md sm:p-6">
             {autoClearCountdown !== null && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
                 <span>
@@ -292,15 +292,15 @@ export default function HomePage() {
 
       </main>
 
-      <footer className="border-t-2 border-green-400 bg-white dark:border-green-500/80 dark:bg-slate-950/80">
-        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:px-6">
+      <footer className="border-t-2 border-green-400 bg-white dark:border-green-500/80 dark:bg-slate-950/80 md:border-green-400/45 md:bg-slate-950/55 md:backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400 md:text-slate-200/85 sm:flex-row sm:px-6">
           <p>
             © {new Date().getFullYear()} Video Downloader - dikembangkan oleh ALengine -web.app
           </p>
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="font-medium text-slate-600 underline-offset-4 transition hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
+            className="font-medium text-slate-600 underline-offset-4 transition hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white md:text-slate-100 md:hover:text-green-300"
           >
             Ketentuan Penggunaan &amp; DMCA
           </button>
@@ -311,7 +311,7 @@ export default function HomePage() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="fixed bottom-16 right-5 z-40 inline-flex items-center gap-2 rounded-full border-2 border-green-400 bg-white px-4 py-2.5 text-xs font-semibold text-green-700 shadow-lg shadow-green-500/20 transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 dark:border-green-500 dark:bg-slate-900 dark:text-green-300 dark:hover:bg-green-500 dark:hover:text-white sm:bottom-20 sm:right-6 sm:text-sm"
+        className="fixed bottom-16 right-5 z-40 inline-flex items-center gap-2 rounded-full border-2 border-green-400 bg-white px-4 py-2.5 text-xs font-semibold text-green-700 shadow-lg shadow-green-500/20 transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 dark:border-green-500 dark:bg-slate-900 dark:text-green-300 dark:hover:bg-green-500 dark:hover:text-white md:border-green-400/75 md:bg-slate-950/65 md:text-green-300 md:backdrop-blur-md md:hover:bg-green-500 md:hover:text-white sm:bottom-20 sm:right-6 sm:text-sm"
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

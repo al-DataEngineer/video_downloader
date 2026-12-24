@@ -12,6 +12,7 @@ import {
   assertAllowedOrigin,
   isHoneypotTriggered,
 } from "@/lib/security/origin-guard";
+import { readJsonWithSizeLimit } from "@/lib/security/http-security";
 import { signProxyToken } from "@/lib/security/proxy-token";
 import {
   extractClientIp,
@@ -70,15 +71,30 @@ export async function POST(request: Request): Promise<NextResponse> {
     // 1. Origin / CSRF guard
     assertAllowedOrigin(request, env);
 
-    // 2. Parse JSON body safely
-    let rawBody: unknown;
-    try {
-      rawBody = await request.json();
-    } catch {
-      throw new AppError(ErrorCode.INVALID_REQUEST, {
-        message: "Body permintaan harus berupa JSON yang valid.",
-      });
+    // 2. Parse JSON body safely with strict 8 KB size limit
+    const jsonResult = await readJsonWithSizeLimit(request);
+    if (!jsonResult.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: {
+            code: jsonResult.code,
+            message: jsonResult.message,
+            retryable: false,
+            requestId,
+          },
+        },
+        {
+          status: jsonResult.status,
+          headers: {
+            "Cache-Control": "no-store, max-age=0",
+            "X-Request-Id": requestId,
+            "X-Content-Type-Options": "nosniff",
+          },
+        }
+      );
     }
+    const rawBody = jsonResult.data;
 
     const parsed = ExtractRequestSchema.safeParse(rawBody);
     if (!parsed.success) {

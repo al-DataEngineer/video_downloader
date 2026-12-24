@@ -2,65 +2,44 @@ import { NextResponse } from "next/server";
 import { insertUserFeedback } from "@/lib/db/neon";
 import { FeedbackRequestSchema } from "@/lib/db/schemas";
 import { logger } from "@/lib/logger";
-import { extractClientIp } from "@/lib/security/rate-limit";
+import { readJsonWithSizeLimit } from "@/lib/security/http-security";
+import {
+  extractClientIp,
+  SlidingWindowRateLimiter,
+} from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, max-age=0",
+  "X-Content-Type-Options": "nosniff",
 };
 
-// Lightweight in-memory per-IP rate limit (5 submissions per minute)
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 5;
-const ipTimestamps = new Map<string, number[]>();
-
-function isFeedbackRateLimited(ip: string, now = Date.now()): boolean {
-  const history = (ipTimestamps.get(ip) ?? []).filter(
-    (ts) => now - ts < WINDOW_MS
-  );
-  if (history.length >= MAX_PER_WINDOW) {
-    ipTimestamps.set(ip, history);
-    return true;
-  }
-  history.push(now);
-  ipTimestamps.set(ip, history);
-
-  // Simple cleanup when map grows large
-  if (ipTimestamps.size > 500) {
-    for (const [key, list] of ipTimestamps.entries()) {
-      const fresh = list.filter((ts) => now - ts < WINDOW_MS);
-      if (fresh.length === 0) {
-        ipTimestamps.delete(key);
-      } else {
-        ipTimestamps.set(key, fresh);
-      }
-    }
-  }
-  return false;
-}
+// Bounded per-IP + global rate limiter for feedback (5/min per IP, 120/hr global)
+const feedbackLimiter = new SlidingWindowRateLimiter({
+  maxPerMinute: 5,
+  hourlyBudget: 120,
+});
 
 export async function POST(request: Request): Promise<NextResponse> {
   const clientIp = extractClientIp(request.headers);
 
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
+  const jsonResult = await readJsonWithSizeLimit(request);
+  if (!jsonResult.ok) {
     return NextResponse.json(
       {
         ok: false,
         error: {
-          code: "INVALID_REQUEST",
-          message: "Body permintaan harus berupa JSON yang valid.",
+          code: jsonResult.code,
+          message: jsonResult.message,
         },
       },
-      { status: 400, headers: NO_STORE_HEADERS }
+      { status: jsonResult.status, headers: NO_STORE_HEADERS }
     );
   }
 
-  const parsed = FeedbackRequestSchema.safeParse(rawBody);
+  const parsed = FeedbackRequestSchema.safeParse(jsonResult.data);
   if (!parsed.success) {
     const firstIssue =
       parsed.error.issues[0]?.message ?? "Data masukan tidak valid.";
@@ -88,7 +67,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  if (isFeedbackRateLimited(clientIp)) {
+  const rateDecision = feedbackLimiter.check(clientIp);
+  if (!rateDecision.allowed) {
     return NextResponse.json(
       {
         ok: false,
@@ -98,7 +78,13 @@ export async function POST(request: Request): Promise<NextResponse> {
             "Terlalu banyak masukan dalam waktu singkat. Coba lagi sebentar lagi.",
         },
       },
-      { status: 429, headers: NO_STORE_HEADERS }
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          "Retry-After": String(rateDecision.retryAfterSeconds),
+        },
+      }
     );
   }
 
@@ -138,4 +124,3 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 }
-

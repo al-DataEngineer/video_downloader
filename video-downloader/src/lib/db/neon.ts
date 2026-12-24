@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { sanitizeForSpreadsheet } from "@/lib/security/http-security";
 
 export interface DownloadLogInput {
   url: string;
@@ -103,13 +104,16 @@ export async function insertDownloadLog({
     return;
   }
 
-  const safePlatform = platform.slice(0, 32);
-  const safeFormat = requestedFormat ? requestedFormat.slice(0, 32) : null;
+  const safePlatform = sanitizeForSpreadsheet(platform.slice(0, 32));
+  const safeFormat = requestedFormat
+    ? sanitizeForSpreadsheet(requestedFormat.slice(0, 32))
+    : null;
+  const safeTitle = title ? sanitizeForSpreadsheet(title) : null;
 
   await sql.query(
     `INSERT INTO download_logs (url, platform, title, requested_format)
      VALUES ($1, $2, $3, $4)`,
-    [url, safePlatform, title ?? null, safeFormat]
+    [url, safePlatform, safeTitle, safeFormat]
   );
 }
 
@@ -232,8 +236,9 @@ export async function insertUserFeedback({
 
   await ensureFeedbackTable(sql);
 
-  const safeCategory = category.slice(0, 32);
-  const safeName = name ? name.slice(0, 80) : null;
+  const safeCategory = sanitizeForSpreadsheet(category.slice(0, 32));
+  const safeName = name ? sanitizeForSpreadsheet(name.slice(0, 80)) : null;
+  const safeMessage = sanitizeForSpreadsheet(message);
   const safeRating =
     typeof rating === "number" && rating >= 1 && rating <= 5 ? rating : null;
 
@@ -241,7 +246,7 @@ export async function insertUserFeedback({
     `INSERT INTO user_feedback (category, rating, name, message)
      VALUES ($1, $2, $3, $4)
      RETURNING id`,
-    [safeCategory, safeRating, safeName, message]
+    [safeCategory, safeRating, safeName, safeMessage]
   );
 
   const first = Array.isArray(rows)

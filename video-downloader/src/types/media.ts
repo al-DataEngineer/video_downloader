@@ -45,22 +45,24 @@ export const NormalizedMediaResultSchema = z.object({
 });
 export type NormalizedMediaResult = z.infer<typeof NormalizedMediaResultSchema>;
 
-export const ExtractRequestSchema = z.object({
-  url: z
-    .string({ required_error: "URL wajib diisi." })
-    .trim()
-    .min(8, "URL terlalu pendek.")
-    .max(2048, "URL terlalu panjang."),
-  /**
-   * Honeypot field: must stay empty for real users.
-   * Automated bots that blindly fill every input field will be silently rejected.
-   */
-  website: z.string().optional().default(""),
-  /**
-   * Optional format selector (primarily used for YouTube on-demand MP3 or 720p/1080p).
-   */
-  requestedFormat: RequestedFormatSchema.optional(),
-});
+export const ExtractRequestSchema = z
+  .object({
+    url: z
+      .string({ required_error: "URL wajib diisi." })
+      .trim()
+      .min(8, "URL terlalu pendek.")
+      .max(2048, "URL terlalu panjang."),
+    /**
+     * Honeypot field: must stay empty for real users.
+     * Automated bots that blindly fill every input field will be silently rejected.
+     */
+    website: z.string().max(200).optional().default(""),
+    /**
+     * Optional format selector (primarily used for YouTube on-demand MP3 or 720p/1080p).
+     */
+    requestedFormat: RequestedFormatSchema.optional(),
+  })
+  .strict();
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
 
 export const ExtractErrorPayloadSchema = z.object({

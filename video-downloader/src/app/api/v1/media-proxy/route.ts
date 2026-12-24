@@ -24,9 +24,9 @@ function assertSafeProxyTarget(rawUrl: string): URL {
       message: "URL media di dalam token tidak valid.",
     });
   }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+  if (parsed.protocol !== "https:") {
     throw new AppError(ErrorCode.INVALID_URL, {
-      message: "Skema URL media tidak diizinkan.",
+      message: "Hanya skema https:// yang diizinkan untuk media proxy.",
     });
   }
   if (parsed.username || parsed.password) {
@@ -80,16 +80,24 @@ export async function GET(request: Request): Promise<Response> {
     // 4. Anti-SSRF validation on decoded target URL
     const targetUrl = assertSafeProxyTarget(payload.url);
 
-    // 5. Stream upstream media with no-referrer
-    const upstream = await fetch(targetUrl.toString(), {
-      method: "GET",
-      redirect: "follow",
-      referrerPolicy: "no-referrer",
-      headers: {
-        Accept: "*/*",
-      },
-      cache: "no-store",
-    });
+    // 5. Stream upstream media with no-referrer, no redirects (anti-SSRF hop bypass), and timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
+    let upstream: Response;
+    try {
+      upstream = await fetch(targetUrl.toString(), {
+        method: "GET",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        headers: {
+          Accept: "*/*",
+        },
+        cache: "no-store",
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     if (!upstream.ok || !upstream.body) {
       return NextResponse.json(
@@ -147,7 +155,13 @@ export async function GET(request: Request): Promise<Response> {
     });
     return NextResponse.json(
       { ok: false, error: { code: appErr.code, message: appErr.message } },
-      { status: appErr.status }
+      {
+        status: appErr.status,
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
     );
   }
 }

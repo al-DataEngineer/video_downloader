@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { deleteLogsByIds, fetchPendingLogs } from "@/lib/db/neon";
 import { AckLogsSchema } from "@/lib/db/schemas";
 import { logger } from "@/lib/logger";
+import { readJsonWithSizeLimit } from "@/lib/security/http-security";
 import { requireSyncAuth } from "@/lib/security/sync-auth";
 
 export const runtime = "nodejs";
@@ -54,23 +55,21 @@ export async function DELETE(request: Request): Promise<NextResponse> {
     return authError;
   }
 
-  let rawBody: unknown;
-  try {
-    rawBody = await request.json();
-  } catch {
+  const jsonResult = await readJsonWithSizeLimit(request);
+  if (!jsonResult.ok) {
     return NextResponse.json(
       {
         ok: false,
         error: {
-          code: "INVALID_REQUEST",
-          message: "Request body must be valid JSON.",
+          code: jsonResult.code,
+          message: jsonResult.message,
         },
       },
-      { status: 400, headers: NO_STORE_HEADERS }
+      { status: jsonResult.status, headers: NO_STORE_HEADERS }
     );
   }
 
-  const parsed = AckLogsSchema.safeParse(rawBody);
+  const parsed = AckLogsSchema.safeParse(jsonResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       {

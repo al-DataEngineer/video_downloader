@@ -19,11 +19,11 @@ const securityHeaders = [
   },
   {
     key: "Referrer-Policy",
-    value: "no-referrer",
+    value: "strict-origin-when-cross-origin",
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()",
   },
   {
     key: "Content-Security-Policy",

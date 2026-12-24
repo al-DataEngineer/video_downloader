@@ -16,8 +16,72 @@ export interface DownloadLogRow {
   created_at: string;
 }
 
+function stripOuterQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith("'") && trimmed.endsWith("'")) ||
+      (trimmed.startsWith('"') && trimmed.endsWith('"')))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+/**
+ * Sanitizes `DATABASE_URL` before passing it to `@neondatabase/serverless`.
+ * - Returns `null` when empty/unset (safe no-op mode).
+ * - Strips accidental outer quotes, `DATABASE_URL=`, or `psql ` prefixes.
+ * - Drops `channel_binding` query parameter for Neon HTTP driver compatibility.
+ * - Throws a non-sensitive error if the value is not a `postgres(ql)://` URI
+ *   (e.g., if `PGHOST=...` key-value lines were pasted instead).
+ */
+export function normalizeDatabaseUrl(
+  raw: string | undefined
+): string | null {
+  if (!raw) {
+    return null;
+  }
+
+  let cleaned = stripOuterQuotes(raw);
+  if (!cleaned) {
+    return null;
+  }
+
+  // Handle accidental "DATABASE_URL=..." paste
+  if (/^DATABASE_URL\s*=/i.test(cleaned)) {
+    cleaned = stripOuterQuotes(cleaned.replace(/^DATABASE_URL\s*=\s*/i, ""));
+  }
+
+  // Handle accidental "psql 'postgresql://...'" paste from Neon Console
+  if (/^psql\s+/i.test(cleaned)) {
+    cleaned = stripOuterQuotes(cleaned.replace(/^psql\s+/i, ""));
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    throw new Error(
+      "DATABASE_URL is not a valid postgres:// or postgresql:// connection URI (check Vercel env; do not paste PGHOST=... parameters)."
+    );
+  }
+
+  if (parsed.protocol !== "postgresql:" && parsed.protocol !== "postgres:") {
+    throw new Error(
+      "DATABASE_URL must use the postgresql:// or postgres:// protocol."
+    );
+  }
+
+  if (parsed.searchParams.has("channel_binding")) {
+    parsed.searchParams.delete("channel_binding");
+  }
+
+  return parsed.toString();
+}
+
 function getSqlClient() {
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = normalizeDatabaseUrl(process.env.DATABASE_URL);
   if (!connectionString) {
     return null;
   }
@@ -75,7 +139,8 @@ export async function fetchPendingLogs(
     id: Number(row.id),
     url: String(row.url),
     platform: String(row.platform),
-    title: row.title === null || row.title === undefined ? null : String(row.title),
+    title:
+      row.title === null || row.title === undefined ? null : String(row.title),
     requested_format:
       row.requested_format === null || row.requested_format === undefined
         ? null
@@ -110,4 +175,3 @@ export async function deleteLogsByIds(ids: number[]): Promise<number> {
 
   return Array.isArray(rows) ? rows.length : 0;
 }
-

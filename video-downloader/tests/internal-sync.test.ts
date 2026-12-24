@@ -5,6 +5,7 @@ import {
   deleteLogsByIds,
   fetchPendingLogs,
   insertDownloadLog,
+  normalizeDatabaseUrl,
 } from "@/lib/db/neon";
 import { verifyBearerToken } from "@/lib/security/sync-auth";
 
@@ -95,6 +96,24 @@ describe("neon helper safe no-op without DATABASE_URL", () => {
     await expect(fetchPendingLogs(100)).resolves.toEqual([]);
     await expect(deleteLogsByIds([1, 2, 3])).resolves.toBe(0);
     await expect(deleteLogsByIds([])).resolves.toBe(0);
+  });
+
+  it("normalizes DATABASE_URL and strips quotes, prefixes, and channel_binding", () => {
+    expect(normalizeDatabaseUrl(undefined)).toBeNull();
+    expect(normalizeDatabaseUrl("   ")).toBeNull();
+
+    const expected =
+      "postgresql://user:pass@ep-example.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
+
+    expect(normalizeDatabaseUrl(`  '${expected}&channel_binding=require'  `)).toBe(
+      expected
+    );
+    expect(normalizeDatabaseUrl(`psql '${expected}'`)).toBe(expected);
+    expect(normalizeDatabaseUrl(`DATABASE_URL="${expected}"`)).toBe(expected);
+
+    expect(() =>
+      normalizeDatabaseUrl("PGHOST='ep-example.aws.neon.tech'")
+    ).toThrow(/postgres/i);
   });
 });
 

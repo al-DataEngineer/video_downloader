@@ -311,7 +311,7 @@ export default function HomePage() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="fixed bottom-16 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-green-400/75 bg-slate-950/65 px-4 py-2.5 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-20 sm:right-6 sm:text-sm"
+        className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-28 sm:right-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

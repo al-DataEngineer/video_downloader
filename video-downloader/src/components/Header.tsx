@@ -11,7 +11,7 @@ interface HeaderProps {
   onOpenFeedback?: () => void;
 }
 
-const APP_VERSION = "v2.0";
+const APP_VERSION = "v2.1";
 
 async function copyTextReliable(text: string): Promise<boolean> {
   try {

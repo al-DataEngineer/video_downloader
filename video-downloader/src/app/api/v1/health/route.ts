@@ -13,7 +13,7 @@ export async function GET(): Promise<NextResponse<HealthResponse>> {
   const payload: HealthResponse = {
     ok: true,
     service: "video-downloader",
-    version: "1.0.0",
+    version: "2.1.0",
     mode: env.effectiveMode,
     timestamp: new Date().toISOString(),
     providers: {

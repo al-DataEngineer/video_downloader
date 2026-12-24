@@ -132,12 +132,12 @@ export function FormatTabs({
   };
 
   return (
-    <div className="space-y-4 border-t border-green-400/70 pt-5 dark:border-green-500/50">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3 border-t border-green-500/35 pt-4 sm:space-y-4 sm:pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div
           role="tablist"
           aria-label="Pilihan format"
-          className="inline-flex rounded-2xl border border-green-400/55 bg-slate-950/75 p-1"
+          className="inline-flex w-full rounded-2xl border border-green-400/55 bg-slate-950/75 p-1 sm:w-auto"
         >
           <button
             type="button"
@@ -145,7 +145,7 @@ export function FormatTabs({
             aria-selected={activeTab === "video"}
             disabled={videos.length === 0}
             onClick={() => setActiveTab("video")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition disabled:opacity-40 ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition disabled:opacity-40 sm:flex-none ${
               activeTab === "video"
                 ? "bg-green-500/25 text-white shadow-sm"
                 : "text-slate-300 hover:text-white"
@@ -159,7 +159,7 @@ export function FormatTabs({
             role="tab"
             aria-selected={activeTab === "audio"}
             onClick={() => setActiveTab("audio")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:flex-none ${
               activeTab === "audio"
                 ? "bg-green-500/25 text-white shadow-sm"
                 : "text-slate-300 hover:text-white"
@@ -170,7 +170,7 @@ export function FormatTabs({
           </button>
         </div>
 
-        <p className="text-xs text-slate-300">
+        <p className="hidden text-xs text-slate-300 sm:block">
           {activeTab === "audio" && audios.length === 0
             ? platform === "youtube"
               ? "Ambil MP3 langsung dari sumber hanya saat dibutuhkan"
@@ -233,7 +233,7 @@ export function FormatTabs({
                         onClick={() => handleCopyLink(format)}
                         title="Salin tautan langsung"
                         aria-label="Salin tautan langsung"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-950/70 text-slate-200 transition hover:bg-slate-800"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-950/70 text-slate-200 transition hover:bg-slate-800 sm:h-10 sm:w-10"
                       >
                         {copiedId === format.id ? (
                           <Check className="h-4 w-4 text-emerald-400" />
@@ -247,16 +247,18 @@ export function FormatTabs({
                         target="_blank"
                         rel="noopener noreferrer"
                         referrerPolicy="no-referrer"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/70 px-3 text-xs font-semibold text-slate-100 transition hover:bg-slate-800"
+                        title="Buka tautan"
+                        aria-label="Buka tautan"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/70 text-xs font-semibold text-slate-100 transition hover:bg-slate-800 sm:h-10 sm:w-auto sm:px-3"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        Buka
+                        <span className="hidden sm:inline">Buka</span>
                       </a>
 
                       <button
                         type="button"
                         onClick={() => handleDownload(format)}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-sky-600 px-4 text-xs font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-500 active:scale-[0.98]"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 text-xs font-semibold text-white shadow-sm shadow-sky-600/20 transition hover:bg-sky-500 active:scale-[0.98] sm:h-10 sm:flex-none"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download
@@ -318,19 +320,22 @@ export function FormatTabs({
                         target="_blank"
                         rel="noopener noreferrer"
                         referrerPolicy="no-referrer"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        title="Buka tautan"
+                        aria-label="Buka tautan"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/70 text-xs font-semibold text-slate-100 transition hover:bg-slate-800 sm:h-10 sm:w-auto sm:px-3"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        Buka
+                        <span className="hidden sm:inline">Buka</span>
                       </a>
 
                       <button
                         type="button"
                         onClick={() => handleDownload(format)}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.98]"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 transition hover:bg-emerald-500 active:scale-[0.98] sm:h-10 sm:flex-none"
                       >
                         <Download className="h-3.5 w-3.5" />
-                        Download Audio (MP3)
+                        <span className="sm:hidden">Download MP3</span>
+                        <span className="hidden sm:inline">Download Audio (MP3)</span>
                       </button>
                     </div>
                   </div>

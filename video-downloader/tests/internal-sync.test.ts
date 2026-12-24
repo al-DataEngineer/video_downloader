@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POST as ackLogsPost } from "@/app/api/v1/internal/ack-logs/route";
-import { GET as pendingLogsGet } from "@/app/api/v1/internal/pending-logs/route";
+import {
+  DELETE as pendingLogsDelete,
+  GET as pendingLogsGet,
+} from "@/app/api/v1/internal/pending-logs/route";
 import {
   deleteLogsByIds,
   fetchPendingLogs,
@@ -207,6 +210,46 @@ describe("internal sync API routes", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ ok: true, deletedCount: 0 });
+  });
+
+  it("DELETE /api/v1/internal/pending-logs enforces auth, validates ids, and returns { ok, deleted }", async () => {
+    const reqNoAuth = new Request(
+      "https://downloader.example.com/api/v1/internal/pending-logs",
+      {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [1, 2] }),
+      }
+    );
+    expect((await pendingLogsDelete(reqNoAuth)).status).toBe(401);
+
+    const reqBad = new Request(
+      "https://downloader.example.com/api/v1/internal/pending-logs",
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TEST_SYNC_KEY}`,
+        },
+        body: JSON.stringify({ ids: [-1] }),
+      }
+    );
+    expect((await pendingLogsDelete(reqBad)).status).toBe(400);
+
+    const reqOk = new Request(
+      "https://downloader.example.com/api/v1/internal/pending-logs",
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${TEST_SYNC_KEY}`,
+        },
+        body: JSON.stringify({ ids: [1, 2, 42] }),
+      }
+    );
+    const resOk = await pendingLogsDelete(reqOk);
+    expect(resOk.status).toBe(200);
+    expect(await resOk.json()).toEqual({ ok: true, deleted: 0 });
   });
 });
 

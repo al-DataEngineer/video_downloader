@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { fetchPendingLogs } from "@/lib/db/neon";
+import { deleteLogsByIds, fetchPendingLogs } from "@/lib/db/neon";
+import { AckLogsSchema } from "@/lib/db/schemas";
 import { logger } from "@/lib/logger";
 import { requireSyncAuth } from "@/lib/security/sync-auth";
 
@@ -43,3 +44,66 @@ export async function GET(request: Request): Promise<NextResponse> {
   }
 }
 
+/**
+ * Deletes acknowledged download_logs rows by numeric ID array.
+ * Compatible with Google Apps Script calling DELETE /api/v1/internal/pending-logs.
+ */
+export async function DELETE(request: Request): Promise<NextResponse> {
+  const authError = requireSyncAuth(request);
+  if (authError) {
+    return authError;
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: "INVALID_REQUEST",
+          message: "Request body must be valid JSON.",
+        },
+      },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const parsed = AckLogsSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: "INVALID_REQUEST",
+          message: "Field 'ids' must be an array of positive integers.",
+        },
+      },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  try {
+    const deleted = await deleteLogsByIds(parsed.data.ids);
+    return NextResponse.json(
+      { ok: true, deleted },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  } catch (error) {
+    logger.error("internal.delete_pending_logs_failed", {
+      count: parsed.data.ids.length,
+      error: error instanceof Error ? error.message : "Unknown database error",
+    });
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "Failed to delete pending logs.",
+        },
+      },
+      { status: 500, headers: NO_STORE_HEADERS }
+    );
+  }
+}

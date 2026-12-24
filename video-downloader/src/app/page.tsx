@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowRight,
-  DownloadCloud,
   MessageSquarePlus,
   ShieldCheck,
   Sparkles,
@@ -55,24 +54,28 @@ export default function LandingPage() {
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-10 px-4 py-12 sm:px-6 sm:py-16">
         {/* Simple Hero adapting cleanly to desktop live wallpaper */}
         <section className="mx-auto max-w-2xl space-y-5 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-green-400/80 bg-white/90 px-4 py-1.5 text-xs font-semibold text-green-700 shadow-sm backdrop-blur-md dark:border-green-500/70 dark:bg-slate-900/85 dark:text-green-300 md:border-green-400/60 md:bg-slate-950/55 md:text-green-300 md:shadow-lg md:shadow-black/25">
-            <DownloadCloud className="h-3.5 w-3.5" />
-            100% Gratis · Tanpa Login · Tanpa Aplikasi
-          </div>
-
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-white md:drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
+          <h1
+            className="animate-enter-smooth text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white md:text-white md:drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)] sm:text-5xl"
+            style={{ animationDelay: "40ms" }}
+          >
             Unduh Video &amp; Audio MP3{" "}
             <span className="bg-gradient-to-r from-green-500 to-emerald-600 bg-clip-text text-transparent md:from-green-300 md:to-emerald-300">
               dalam Sekali Klik
             </span>
           </h1>
 
-          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-slate-100/95 md:drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base">
+          <p
+            className="animate-enter-smooth text-sm leading-relaxed text-slate-600 dark:text-slate-300 md:text-slate-100/95 md:drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)] sm:text-base"
+            style={{ animationDelay: "150ms" }}
+          >
             Tempel tautan dari TikTok, Instagram, Facebook, X, atau YouTube —
             langsung dapatkan file HD dan MP3 bersih dari browsermu.
           </p>
 
-          <div className="pt-2">
+          <div
+            className="animate-enter-smooth pt-2"
+            style={{ animationDelay: "250ms" }}
+          >
             <Link
               href="/download"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-green-400 bg-green-500 px-8 text-sm font-semibold text-white shadow-lg shadow-green-500/30 transition hover:-translate-y-0.5 hover:bg-green-600 active:scale-[0.98]"
@@ -85,10 +88,11 @@ export default function LandingPage() {
 
         {/* 3 Feature Cards: clean white on mobile, frosted glass on desktop live background */}
         <section className="grid gap-4 sm:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, description }) => (
+          {FEATURES.map(({ icon: Icon, title, description }, index) => (
             <div
               key={title}
-              className="rounded-2xl border-2 border-green-400 bg-white/95 p-5 shadow-sm shadow-green-500/10 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-green-500 dark:border-green-500/70 dark:bg-slate-900/85 dark:shadow-none md:border-green-400/65 md:bg-slate-950/55 md:shadow-xl md:shadow-black/30 md:hover:border-green-300/90 md:hover:bg-slate-950/68"
+              className="animate-enter-smooth rounded-2xl border-2 border-green-400 bg-white/95 p-5 shadow-sm shadow-green-500/10 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-green-500 dark:border-green-500/70 dark:bg-slate-900/85 dark:shadow-none md:border-green-400/65 md:bg-slate-950/55 md:shadow-xl md:shadow-black/30 md:hover:border-green-300/90 md:hover:bg-slate-950/68"
+              style={{ animationDelay: `${340 + index * 95}ms` }}
             >
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400 md:border-green-400/50 md:bg-green-500/15 md:text-green-300">
                 <Icon className="h-5 w-5" />

@@ -200,12 +200,32 @@ export default function HomePage() {
     }
   }, [honeypot, isFetchingYoutubeMp3, notify, result]);
 
+  const hasDynamicContent = isLoading || Boolean(result) || Boolean(errorState);
+
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <DesktopLiveBackground />
+    <div
+      className={`relative flex flex-col ${
+        hasDynamicContent
+          ? "min-h-[100dvh]"
+          : "h-[100dvh] max-h-[100dvh] overflow-clip"
+      }`}
+    >
+      <div
+        className={`pointer-events-none -z-10 overflow-clip ${
+          hasDynamicContent ? "fixed inset-0" : "absolute inset-0 md:fixed"
+        }`}
+      >
+        <DesktopLiveBackground />
+      </div>
       <Header />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+      <main
+        className={`mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 sm:px-6 ${
+          hasDynamicContent
+            ? "py-6 sm:py-10"
+            : "justify-center py-4 sm:py-12"
+        }`}
+      >
         <section className="animate-enter-smooth mx-auto max-w-2xl space-y-3 text-center" style={{ animationDelay: "40ms" }}>
           <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-4xl">
             Unduh Video &amp; Audio{" "}
@@ -311,7 +331,9 @@ export default function HomePage() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-28 sm:right-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+        className={`${
+          hasDynamicContent ? "fixed" : "absolute md:fixed"
+        } bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 md:bottom-28 md:right-6 md:gap-2 md:px-4 md:py-2.5 md:text-sm`}
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

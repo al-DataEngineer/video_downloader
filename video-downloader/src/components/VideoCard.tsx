@@ -94,12 +94,12 @@ export function VideoCard({
             )}
           </div>
 
-          <h2 className="line-clamp-2 text-base font-bold leading-snug text-slate-900 dark:text-white sm:text-lg">
+          <h2 className="line-clamp-2 text-base font-bold leading-snug text-slate-900 dark:text-white md:text-white sm:text-lg">
             {media.title}
           </h2>
 
           {media.author && (
-            <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 md:text-slate-300">
               <User className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{media.author}</span>
             </p>
@@ -111,7 +111,7 @@ export function VideoCard({
             <button
               type="button"
               onClick={handleSaveThumbnail}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-green-400 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-green-50 dark:border-green-500/70 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-green-400 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-green-50 dark:border-green-500/70 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 md:border-green-400/55 md:bg-slate-900/75 md:text-slate-100 md:hover:bg-slate-800/90"
             >
               <ImageIcon className="h-3.5 w-3.5" />
               Simpan Thumbnail
@@ -121,7 +121,7 @@ export function VideoCard({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-green-400 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-green-50 hover:text-green-700 dark:border-green-500/70 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-green-400 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-green-50 hover:text-green-700 dark:border-green-500/70 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white md:border-green-400/55 md:bg-slate-900/75 md:text-slate-100 md:hover:bg-slate-800/90 md:hover:text-green-300"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Unduh Lainnya

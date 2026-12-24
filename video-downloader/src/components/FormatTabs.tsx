@@ -137,7 +137,7 @@ export function FormatTabs({
         <div
           role="tablist"
           aria-label="Pilihan format"
-          className="inline-flex rounded-2xl border border-green-400 bg-white p-1 dark:border-green-500/70 dark:bg-slate-950"
+          className="inline-flex rounded-2xl border border-green-400 bg-white p-1 dark:border-green-500/70 dark:bg-slate-950 md:border-green-400/55 md:bg-slate-950/75"
         >
           <button
             type="button"
@@ -147,8 +147,8 @@ export function FormatTabs({
             onClick={() => setActiveTab("video")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition disabled:opacity-40 ${
               activeTab === "video"
-                ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white md:bg-green-500/25 md:text-white"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 md:text-slate-300 md:hover:text-white"
             }`}
           >
             <Film className="h-3.5 w-3.5" />
@@ -161,8 +161,8 @@ export function FormatTabs({
             onClick={() => setActiveTab("audio")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               activeTab === "audio"
-                ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white md:bg-green-500/25 md:text-white"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 md:text-slate-300 md:hover:text-white"
             }`}
           >
             <Music className="h-3.5 w-3.5" />
@@ -170,7 +170,7 @@ export function FormatTabs({
           </button>
         </div>
 
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-slate-400 md:text-slate-300">
           {activeTab === "audio" && audios.length === 0
             ? platform === "youtube"
               ? "Ambil MP3 langsung dari sumber hanya saat dibutuhkan"
@@ -194,28 +194,28 @@ export function FormatTabs({
                 return (
                   <div
                     key={format.id}
-                    className="flex flex-col gap-3 rounded-2xl border border-green-400 bg-white p-3.5 transition hover:border-green-500 hover:bg-green-50/30 dark:border-green-500/70 dark:bg-slate-950/60 dark:hover:border-green-400 dark:hover:bg-slate-950 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-green-400 bg-white p-3.5 transition hover:border-green-500 hover:bg-green-50/30 dark:border-green-500/70 dark:bg-slate-950/60 dark:hover:border-green-400 dark:hover:bg-slate-950 md:border-green-400/55 md:bg-slate-900/75 md:hover:border-green-300/80 md:hover:bg-slate-900/90 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white md:text-white">
                           {format.label}
                         </span>
                         {format.isWatermarkFree && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700 dark:bg-sky-950 dark:text-sky-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700 dark:bg-sky-950 dark:text-sky-300 md:bg-sky-500/20 md:text-sky-300">
                             <Sparkles className="h-2.5 w-2.5" />
                             No WM
                           </span>
                         )}
                         {format.hasAudio !== false && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 md:bg-emerald-500/20 md:text-emerald-300">
                             <Volume2 className="h-2.5 w-2.5" />
                             Dengan Audio
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="rounded-md bg-slate-200/80 px-1.5 py-0.5 font-mono text-[11px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 md:text-slate-300">
+                        <span className="rounded-md bg-slate-200/80 px-1.5 py-0.5 font-mono text-[11px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300 md:bg-slate-800/90 md:text-slate-200">
                           {format.container}
                         </span>
                         {sizeLabel && <span>{sizeLabel}</span>}
@@ -233,7 +233,7 @@ export function FormatTabs({
                         onClick={() => handleCopyLink(format)}
                         title="Salin tautan langsung"
                         aria-label="Salin tautan langsung"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 md:border-slate-700/80 md:bg-slate-950/70 md:text-slate-200 md:hover:bg-slate-800"
                       >
                         {copiedId === format.id ? (
                           <Check className="h-4 w-4 text-emerald-500" />
@@ -247,7 +247,7 @@ export function FormatTabs({
                         target="_blank"
                         rel="noopener noreferrer"
                         referrerPolicy="no-referrer"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 md:border-slate-700/80 md:bg-slate-950/70 md:text-slate-100 md:hover:bg-slate-800"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Buka
@@ -279,14 +279,14 @@ export function FormatTabs({
                 return (
                   <div
                     key={format.id}
-                    className="flex flex-col gap-3 rounded-2xl border border-green-400 bg-white p-3.5 transition hover:border-green-500 hover:bg-green-50/30 dark:border-green-500/70 dark:bg-slate-950/60 dark:hover:border-green-400 dark:hover:bg-slate-950 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-green-400 bg-white p-3.5 transition hover:border-green-500 hover:bg-green-50/30 dark:border-green-500/70 dark:bg-slate-950/60 dark:hover:border-green-400 dark:hover:bg-slate-950 md:border-green-400/55 md:bg-slate-900/75 md:hover:border-green-300/80 md:hover:bg-slate-900/90 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-white md:text-white">
                         {format.label}
                       </span>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] uppercase text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 md:text-slate-300">
+                        <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] uppercase text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 md:bg-emerald-500/20 md:text-emerald-300">
                           {format.container}
                         </span>
                         {sizeLabel && <span>{sizeLabel}</span>}
@@ -337,13 +337,13 @@ export function FormatTabs({
                 );
               })
             ) : platform === "youtube" ? (
-              <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30 md:border-emerald-500/40 md:bg-emerald-950/45 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
-                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-emerald-950 dark:text-emerald-100">
-                    <Music className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-emerald-950 dark:text-emerald-100 md:text-emerald-100">
+                    <Music className="h-4 w-4 text-emerald-600 dark:text-emerald-400 md:text-emerald-300" />
                     Ambil Audio MP3 (YouTube)
                   </h3>
-                  <p className="text-xs leading-relaxed text-emerald-800/80 dark:text-emerald-200/80">
+                  <p className="text-xs leading-relaxed text-emerald-800/80 dark:text-emerald-200/80 md:text-emerald-200/85">
                     Untuk menghemat kuota API, tautan MP3 YouTube hanya diambil saat kamu
                     menekan tombol ini.
                   </p>
@@ -369,14 +369,14 @@ export function FormatTabs({
                 </button>
               </div>
             ) : extractableVideo ? (
-              <div className="space-y-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+              <div className="space-y-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/30 md:border-indigo-400/40 md:bg-indigo-950/45">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1">
-                    <h3 className="flex items-center gap-1.5 text-sm font-semibold text-indigo-950 dark:text-indigo-100">
-                      <Wand2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <h3 className="flex items-center gap-1.5 text-sm font-semibold text-indigo-950 dark:text-indigo-100 md:text-indigo-100">
+                      <Wand2 className="h-4 w-4 text-indigo-600 dark:text-indigo-400 md:text-indigo-300" />
                       Ekstrak Audio dari Video (MP3)
                     </h3>
-                    <p className="text-xs leading-relaxed text-indigo-800/80 dark:text-indigo-200/80">
+                    <p className="text-xs leading-relaxed text-indigo-800/80 dark:text-indigo-200/80 md:text-indigo-200/85">
                       Diproses langsung di browsermu (tanpa menyimpan file di server, batas
                       maksimal 40 MB).
                     </p>

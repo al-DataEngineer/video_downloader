@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageSquarePlus, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { MessageSquarePlus } from "lucide-react";
 import { DesktopLiveBackground } from "@/components/DesktopLiveBackground";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { FeedbackModal } from "@/components/FeedbackModal";
@@ -290,41 +290,6 @@ export default function HomePage() {
           </section>
         )}
 
-        <section className="mt-2 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-green-400 bg-white p-5 transition hover:border-green-500 hover:shadow-sm hover:shadow-green-500/10 dark:border-green-500/70 dark:bg-slate-900/60 dark:hover:border-green-400">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400">
-              <Zap className="h-5 w-5" />
-            </div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Cepat &amp; Kualitas HD
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Proses instan untuk mendapatkan tautan unduhan beresolusi tinggi dan bersih.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-green-400 bg-white p-5 transition hover:border-green-500 hover:shadow-sm hover:shadow-green-500/10 dark:border-green-500/70 dark:bg-slate-900/60 dark:hover:border-green-400">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Privasi Terjamin
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Tidak menyimpan file media maupun riwayat tautan Anda. Data otomatis dibersihkan.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-green-400 bg-white p-5 transition hover:border-green-500 hover:shadow-sm hover:shadow-green-500/10 dark:border-green-500/70 dark:bg-slate-900/60 dark:hover:border-green-400">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-green-400/60 bg-green-50 text-green-600 dark:border-green-500/50 dark:bg-green-950/60 dark:text-green-400">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Video &amp; Audio MP3
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Simpan video maupun audio MP3 dengan mudah, lengkap dengan opsi buka &amp; salin tautan.
-            </p>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t-2 border-green-400 bg-white dark:border-green-500/80 dark:bg-slate-950/80">

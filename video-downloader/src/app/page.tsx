@@ -47,11 +47,11 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="relative flex min-h-[100svh] max-h-[100dvh] flex-col overflow-hidden overscroll-y-auto md:max-h-none md:min-h-screen md:overflow-visible">
+    <div className="relative flex h-[100svh] flex-col overflow-hidden md:h-auto md:min-h-screen md:overflow-visible">
       <DesktopLiveBackground />
       <Header />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-5 px-4 py-4 sm:gap-10 sm:px-6 sm:py-16">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-3.5 px-4 py-2 sm:gap-10 sm:px-6 sm:py-16">
         {/* Hero adapting harmoniously to both mobile moonlit & desktop sunset live wallpapers */}
         <section className="mx-auto max-w-2xl space-y-2.5 text-center sm:space-y-5">
           <h1
@@ -129,7 +129,7 @@ export default function LandingPage() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-28 sm:right-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+        className="fixed bottom-16 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 sm:bottom-28 sm:right-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

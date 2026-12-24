@@ -60,7 +60,7 @@ export function UrlForm({
   };
 
   return (
-    <div className="rounded-3xl border-2 border-green-400 bg-white p-4 shadow-sm shadow-green-500/10 dark:border-green-500/80 dark:bg-slate-900/90 dark:shadow-none md:border-green-400/60 md:bg-slate-950/65 md:shadow-2xl md:shadow-black/40 md:backdrop-blur-md sm:p-6">
+    <div className="rounded-3xl border border-green-400/60 bg-slate-950/65 p-4 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-6">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {/* Honeypot anti-bot field (hidden from real users) */}
         <div
@@ -81,7 +81,7 @@ export function UrlForm({
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex flex-1 items-center">
-            <span className="pointer-events-none absolute left-3.5 text-slate-400 dark:text-slate-500 md:text-slate-300">
+            <span className="pointer-events-none absolute left-3.5 text-slate-300">
               <Link2 className="h-5 w-5" />
             </span>
             <input
@@ -93,7 +93,7 @@ export function UrlForm({
               disabled={isLoading}
               placeholder="Tempel tautan video TikTok, Instagram, Facebook, X, atau YouTube..."
               aria-label="Tautan video"
-              className="h-12 w-full rounded-2xl border border-green-400 bg-white pl-11 pr-24 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-green-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-400/25 disabled:opacity-60 dark:border-green-500/70 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-green-400 dark:focus:bg-slate-900 md:border-green-400/55 md:bg-slate-950/70 md:text-white md:placeholder:text-slate-400 md:focus:border-green-300 md:focus:bg-slate-950/85"
+              className="h-12 w-full rounded-2xl border border-green-400/55 bg-slate-950/75 pl-11 pr-24 text-sm text-white placeholder:text-slate-400 transition focus:border-green-300 focus:bg-slate-950/90 focus:outline-none focus:ring-4 focus:ring-green-400/20 disabled:opacity-60"
             />
             <div className="absolute right-2 flex items-center gap-1">
               {url ? (
@@ -115,7 +115,7 @@ export function UrlForm({
                   type="button"
                   onClick={handlePaste}
                   disabled={isLoading}
-                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-green-400 bg-white px-2.5 text-xs font-medium text-green-700 transition hover:bg-green-50 dark:border-green-500/70 dark:bg-slate-800 dark:text-green-300 dark:hover:bg-slate-700 md:border-green-400/60 md:bg-slate-900/80 md:text-green-300 md:hover:bg-green-500/20"
+                  className="inline-flex h-8 items-center gap-1 rounded-xl border border-green-400/60 bg-slate-900/80 px-2.5 text-xs font-medium text-green-300 transition hover:bg-green-500/20"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5" />
                   Tempel
@@ -145,7 +145,7 @@ export function UrlForm({
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-500 dark:text-slate-400 md:text-slate-200/85">Mendukung:</span>
+            <span className="text-slate-200/85">Mendukung:</span>
             {SUPPORTED_PLATFORMS.map((platform) => {
               const isActive = detectedPlatform === platform.id;
               return (
@@ -154,7 +154,7 @@ export function UrlForm({
                   className={`rounded-full border px-2.5 py-0.5 font-medium transition ${
                     isActive
                       ? `${platform.badgeClass} scale-[1.03] shadow-sm`
-                      : "border-green-400/80 bg-white text-slate-700 dark:border-green-500/60 dark:bg-slate-950 dark:text-slate-300 md:border-green-400/45 md:bg-slate-950/60 md:text-slate-200"
+                      : "border-green-400/45 bg-slate-950/60 text-slate-200"
                   }`}
                 >
                   {platform.label}

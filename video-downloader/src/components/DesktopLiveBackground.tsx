@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 const CROSSFADE_LEAD_SECONDS = 1.25;
 
 /**
- * Dual-layer crossfading live wallpaper rendered strictly on desktop (>= 768px).
- * Seamlessly blends the end of one loop into the start of the next so there is
- * no abrupt jump or stutter when the video restarts.
+ * Dual-layer crossfading live wallpaper for BOTH desktop (>= 768px) and mobile (< 768px).
+ * - Desktop: scenic samurai sunset (/desktop-bg.mp4, rotated landscape)
+ * - Mobile: moonlit ocean night sky (/mobile-bg.mp4, native portrait 9:16)
+ * Seamlessly blends the end of one loop into the start of the next with zero abrupt jump.
  */
 export function DesktopLiveBackground() {
-  const [shouldRenderVideo, setShouldRenderVideo] = useState(false);
+  const [mode, setMode] = useState<"none" | "desktop" | "mobile">("none");
   const [activeLayer, setActiveLayer] = useState<0 | 1>(0);
 
   const videoARef = useRef<HTMLVideoElement | null>(null);
@@ -25,7 +26,11 @@ export function DesktopLiveBackground() {
     );
 
     const update = () => {
-      setShouldRenderVideo(desktopQuery.matches && !reducedMotionQuery.matches);
+      if (reducedMotionQuery.matches) {
+        setMode("none");
+      } else {
+        setMode(desktopQuery.matches ? "desktop" : "mobile");
+      }
     };
 
     update();
@@ -38,7 +43,7 @@ export function DesktopLiveBackground() {
   }, []);
 
   useEffect(() => {
-    if (!shouldRenderVideo) return;
+    if (mode === "none") return;
 
     const videos = [videoARef.current, videoBRef.current];
     if (!videos[0] || !videos[1]) return;
@@ -47,7 +52,6 @@ export function DesktopLiveBackground() {
     isCrossfadingRef.current = false;
     setActiveLayer(0);
 
-    // Ensure the first layer starts smoothly
     videos[0].currentTime = 0;
     void videos[0].play().catch(() => {});
 
@@ -75,7 +79,6 @@ export function DesktopLiveBackground() {
           activeLayerRef.current = nextIdx;
           setActiveLayer(nextIdx);
 
-          // Pause previous layer slightly after the fade finishes
           if (swapTimer) clearTimeout(swapTimer);
           swapTimer = setTimeout(() => {
             currentVideo.pause();
@@ -94,39 +97,49 @@ export function DesktopLiveBackground() {
       window.cancelAnimationFrame(rafId);
       if (swapTimer) clearTimeout(swapTimer);
     };
-  }, [shouldRenderVideo]);
+  }, [mode]);
 
-  if (!shouldRenderVideo) return null;
+  if (mode === "none") return null;
 
-  const videoBaseClass =
-    "absolute left-1/2 top-1/2 h-[100vw] w-[100vh] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 object-cover transition-opacity duration-[1200ms] ease-in-out";
+  const isDesktop = mode === "desktop";
+  const src = isDesktop ? "/desktop-bg.mp4" : "/mobile-bg.mp4";
+  const poster = isDesktop ? "/desktop-bg.jpg" : "/mobile-bg.jpg";
+  const videoBaseClass = isDesktop
+    ? "absolute left-1/2 top-1/2 h-[100vw] w-[100vh] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 object-cover transition-opacity duration-[1200ms] ease-in-out"
+    : "absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-in-out";
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden bg-slate-950 md:block"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-slate-950"
     >
-      {/* Layer A */}
       <video
+        key={`a-${mode}`}
         ref={videoARef}
-        src="/desktop-bg.mp4"
-        poster="/desktop-bg.jpg"
+        src={src}
+        poster={poster}
         autoPlay
         muted
         playsInline
         preload="auto"
         className={`${videoBaseClass} ${activeLayer === 0 ? "opacity-100" : "opacity-0"}`}
       />
-      {/* Layer B (preloaded standby for seamless crossfade loop) */}
       <video
+        key={`b-${mode}`}
         ref={videoBRef}
-        src="/desktop-bg.mp4"
+        src={src}
         muted
         playsInline
         preload="auto"
         className={`${videoBaseClass} ${activeLayer === 1 ? "opacity-100" : "opacity-0"}`}
       />
-      <div className="absolute inset-0 bg-slate-950/38" />
+      <div
+        className={
+          isDesktop
+            ? "absolute inset-0 bg-slate-950/38"
+            : "absolute inset-0 bg-slate-950/35"
+        }
+      />
     </div>
   );
 }

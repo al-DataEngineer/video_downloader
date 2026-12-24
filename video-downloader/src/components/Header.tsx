@@ -12,6 +12,33 @@ interface HeaderProps {
 
 const APP_VERSION = "v2.0";
 
+async function copyTextReliable(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to execCommand fallback
+  }
+
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function Header(_props: HeaderProps) {
   const [copied, setCopied] = useState(false);
 
@@ -21,22 +48,36 @@ export function Header(_props: HeaderProps) {
         ? window.location.origin
         : "https://video-downloader-kappa-nine.vercel.app";
 
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    const isMobile =
+      typeof navigator !== "undefined" &&
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+    // On mobile phones, open native share sheet (WhatsApp, IG, Telegram, etc.)
+    if (
+      isMobile &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
+      try {
         await navigator.share({
           title: "Video Downloader — Unduh Video & Audio MP3",
           text: "Download video HD & MP3 gratis tanpa ribet dari TikTok, Instagram, Facebook, X, dan YouTube!",
           url: shareUrl,
         });
         return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        // Fallback to copying link if share fails unexpectedly
       }
-      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1800);
-      }
-    } catch {
-      // User cancelled share sheet or clipboard denied — ignore gracefully
+    }
+
+    // On desktop (or fallback), reliably copy website URL to clipboard
+    const ok = await copyTextReliable(shareUrl);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -57,7 +98,7 @@ export function Header(_props: HeaderProps) {
           </div>
         </Link>
 
-        <div className="flex items-center gap-2.5">
+        <div className="relative flex items-center gap-2.5">
           {/* App Version Badge */}
           <span
             title={`Video Downloader ${APP_VERSION}`}
@@ -81,6 +122,13 @@ export function Header(_props: HeaderProps) {
               <Share2 className="h-4 w-4" />
             )}
           </button>
+
+          {/* Subtle confirmation pill on desktop copy */}
+          {copied && (
+            <span className="animate-fade-in pointer-events-none absolute -bottom-9 right-0 whitespace-nowrap rounded-lg border border-green-400/55 bg-slate-950/90 px-2.5 py-1 text-[11px] font-semibold text-green-300 shadow-lg backdrop-blur-md">
+              Link disalin!
+            </span>
+          )}
         </div>
       </div>
     </header>

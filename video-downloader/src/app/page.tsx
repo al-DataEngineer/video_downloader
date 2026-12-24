@@ -131,7 +131,7 @@ export default function LandingPage() {
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
-        className="absolute bottom-16 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 md:fixed md:bottom-28 md:right-6 md:gap-2 md:px-4 md:py-2.5 md:text-sm"
+        className="absolute bottom-24 right-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-green-400/75 bg-slate-950/65 px-3.5 py-2 text-xs font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95 md:fixed md:bottom-28 md:right-6 md:gap-2 md:px-4 md:py-2.5 md:text-sm"
       >
         <MessageSquarePlus className="h-4 w-4" />
         <span>Kasih Masukan Anda</span>

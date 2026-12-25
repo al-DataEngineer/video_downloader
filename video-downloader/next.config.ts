@@ -1,5 +1,31 @@
 import type { NextConfig } from "next";
 
+/**
+ * Daftar domain jaringan iklan yang diizinkan untuk CSP (tanpa wildcard `*`).
+ * Saat mengaktifkan iklan (`NEXT_PUBLIC_ADS_ENABLED=true`), tambahkan HANYA
+ * domain resmi yang dipakai oleh slot iklan Anda lalu redeploy.
+ *
+ * Contoh Adsterra (ganti dengan domain resmi dari dashboard akun Anda):
+ *   "https://www.highperformanceformat.com"
+ *   "https://pl12345678.highperformanceformat.com"
+ *
+ * Contoh A-Ads:
+ *   "https://ad.a-ads.com"
+ *   "https://acceptable.a-ads.com"
+ */
+const AD_SCRIPT_DOMAINS: string[] = [
+  // Contoh: "https://www.highperformanceformat.com",
+];
+
+const AD_FRAME_DOMAINS: string[] = [
+  // Contoh: "https://ad.a-ads.com",
+  // Contoh: "https://www.highperformanceformat.com",
+];
+
+const AD_CONNECT_DOMAINS: string[] = [
+  // Tambahkan domain endpoint tracking/beacon jika diwajibkan oleh jaringan iklan.
+];
+
 const securityHeaders = [
   {
     key: "X-DNS-Prefetch-Control",
@@ -29,12 +55,13 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      ["script-src 'self' 'unsafe-inline' 'unsafe-eval'", ...AD_SCRIPT_DOMAINS].join(" "),
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' https: data: blob:",
       "media-src 'self' https: blob:",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "connect-src 'self' https:",
+      ["connect-src 'self' https:", ...AD_CONNECT_DOMAINS].join(" "),
+      ["frame-src 'self'", ...AD_FRAME_DOMAINS].join(" "),
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

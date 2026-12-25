@@ -10,6 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 import { DesktopLiveBackground } from "@/components/DesktopLiveBackground";
+import { DonationButton } from "@/components/DonationButton";
 import { FeedbackModal } from "@/components/FeedbackModal";
 import { Header } from "@/components/Header";
 import { LegalModal } from "@/components/LegalModal";
@@ -117,25 +118,31 @@ export default function LandingPage() {
           <p>
             © {new Date().getFullYear()} Video Downloader - dikembangkan oleh ALengine -web.app
           </p>
-          <button
-            type="button"
-            onClick={() => setLegalOpen(true)}
-            className="font-medium text-slate-100 underline-offset-4 transition hover:text-green-300 hover:underline"
-          >
-            Ketentuan Penggunaan &amp; DMCA
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <DonationButton variant="inline" className="md:hidden" />
+            <button
+              type="button"
+              onClick={() => setLegalOpen(true)}
+              className="font-medium text-slate-100 underline-offset-4 transition hover:text-green-300 hover:underline"
+            >
+              Ketentuan Penggunaan &amp; DMCA
+            </button>
+          </div>
         </div>
       </footer>
 
-      {/* Floating Feedback Button (desktop only; moved to navbar icon on mobile) */}
-      <button
-        type="button"
-        onClick={() => setFeedbackOpen(true)}
-        className="hidden md:fixed md:bottom-28 md:right-6 md:z-40 md:inline-flex md:items-center md:gap-2 md:rounded-full md:border md:border-green-400/75 md:bg-slate-950/65 md:px-4 md:py-2.5 md:text-sm md:font-semibold md:text-green-300 md:shadow-lg md:shadow-black/35 md:backdrop-blur-md md:transition md:hover:-translate-y-0.5 md:hover:bg-green-500 md:hover:text-white md:active:scale-95"
-      >
-        <MessageSquarePlus className="h-4 w-4" />
-        <span>Kasih Masukan Anda</span>
-      </button>
+      {/* Floating Feedback & Donation Buttons (desktop only; mobile uses navbar/footer) */}
+      <div className="hidden md:fixed md:bottom-24 md:right-6 md:z-40 md:flex md:flex-col md:items-end md:gap-2.5">
+        <DonationButton variant="pill" />
+        <button
+          type="button"
+          onClick={() => setFeedbackOpen(true)}
+          className="inline-flex items-center gap-2 rounded-full border border-green-400/75 bg-slate-950/65 px-4 py-2.5 text-sm font-semibold text-green-300 shadow-lg shadow-black/35 backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-green-500 hover:text-white active:scale-95"
+        >
+          <MessageSquarePlus className="h-4 w-4" />
+          <span>Kasih Masukan Anda</span>
+        </button>
+      </div>
 
       <FeedbackModal
         open={feedbackOpen}

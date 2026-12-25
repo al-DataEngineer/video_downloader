@@ -14,6 +14,8 @@ export const FormatKindSchema = z.enum(["video", "audio"]);
 export type FormatKind = z.infer<typeof FormatKindSchema>;
 
 export const RequestedFormatSchema = z.enum([
+  "2160p",
+  "1440p",
   "1080p",
   "720p",
   "480p",

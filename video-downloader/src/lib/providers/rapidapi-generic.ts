@@ -473,7 +473,7 @@ export function normalizeRapidApiPayload(
 
   const availableQualities =
     context.platform === "youtube" && context.requestedFormat !== "mp3"
-      ? ["1080p", "720p", "480p", "360p"]
+      ? ["2160p", "1440p", "1080p", "720p", "480p", "360p"]
       : undefined;
 
   return {

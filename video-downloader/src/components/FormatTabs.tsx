@@ -21,12 +21,20 @@ import {
 import { formatFileSize, sanitizeFilename } from "@/lib/client/formatters";
 import type { MediaFormat, PlatformId } from "@/types/media";
 
-type YouTubeQuality = "1080p" | "720p" | "480p" | "360p";
+type YouTubeQuality =
+  | "2160p"
+  | "1440p"
+  | "1080p"
+  | "720p"
+  | "480p"
+  | "360p";
 
 const YOUTUBE_QUALITY_OPTIONS: readonly {
   id: YouTubeQuality;
   label: string;
 }[] = [
+  { id: "2160p", label: "4K UHD (2160p)" },
+  { id: "1440p", label: "2K QHD (1440p)" },
   { id: "1080p", label: "1080p Full HD" },
   { id: "720p", label: "720p HD" },
   { id: "480p", label: "480p SD" },

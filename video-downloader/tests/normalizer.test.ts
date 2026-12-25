@@ -315,12 +315,19 @@ describe("normalizeRapidApiPayload", () => {
       }
     );
 
-    expect(yt.availableQualities).toEqual(["1080p", "720p", "480p", "360p"]);
+    expect(yt.availableQualities).toEqual([
+      "2160p",
+      "1440p",
+      "1080p",
+      "720p",
+      "480p",
+      "360p",
+    ]);
 
-    for (const q of ["1080p", "720p", "480p", "360p", "mp3"]) {
+    for (const q of ["2160p", "1440p", "1080p", "720p", "480p", "360p", "mp3"]) {
       expect(RequestedFormatSchema.safeParse(q).success).toBe(true);
     }
-    for (const bad of ["4k", "9999p", "flac", "evil"]) {
+    for (const bad of ["4k", "2k", "9999p", "flac", "evil"]) {
       expect(RequestedFormatSchema.safeParse(bad).success).toBe(false);
     }
     expect(

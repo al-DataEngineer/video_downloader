@@ -170,7 +170,7 @@ export default function HomePage() {
   );
 
   const handleFetchYoutubeQuality = useCallback(
-    async (quality: "1080p" | "720p" | "480p" | "360p") => {
+    async (quality: "2160p" | "1440p" | "1080p" | "720p" | "480p" | "360p") => {
       if (!result || fetchingYoutubeQuality) return;
 
       // Client-side cache: skip API call if this resolution is already loaded

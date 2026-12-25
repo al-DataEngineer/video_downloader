@@ -2,45 +2,21 @@ import { NextResponse } from "next/server";
 import { getServerEnv } from "@/lib/env";
 import { AppError, ErrorCode, toAppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
+import {
+  assertSafeProxyTarget,
+  fetchWithSafeRedirects,
+} from "@/lib/security/media-proxy-guard";
 import { assertAllowedOrigin } from "@/lib/security/origin-guard";
 import { verifyProxyToken } from "@/lib/security/proxy-token";
 import {
   extractClientIp,
   getRateLimiter,
 } from "@/lib/security/rate-limit";
-import { isUnsafeHostname } from "@/lib/security/url-validator";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024; // 40 MB safe cap for Vercel & mobile RAM
-
-function assertSafeProxyTarget(rawUrl: string): URL {
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new AppError(ErrorCode.INVALID_URL, {
-      message: "URL media di dalam token tidak valid.",
-    });
-  }
-  if (parsed.protocol !== "https:") {
-    throw new AppError(ErrorCode.INVALID_URL, {
-      message: "Hanya skema https:// yang diizinkan untuk media proxy.",
-    });
-  }
-  if (parsed.username || parsed.password) {
-    throw new AppError(ErrorCode.INVALID_URL, {
-      message: "URL media tidak boleh memuat kredensial.",
-    });
-  }
-  if (isUnsafeHostname(parsed.hostname)) {
-    throw new AppError(ErrorCode.INVALID_URL, {
-      message: "Target host media tidak diizinkan.",
-    });
-  }
-  return parsed;
-}
 
 export async function GET(request: Request): Promise<Response> {
   const env = getServerEnv();
@@ -78,31 +54,45 @@ export async function GET(request: Request): Promise<Response> {
     const payload = verifyProxyToken(token);
 
     // 4. Anti-SSRF validation on decoded target URL
-    const targetUrl = assertSafeProxyTarget(payload.url);
+    const initialTarget = assertSafeProxyTarget(payload.url);
 
-    // 5. Stream upstream media with no-referrer, no redirects (anti-SSRF hop bypass), and timeout
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15_000);
-    let upstream: Response;
-    try {
-      upstream = await fetch(targetUrl.toString(), {
-        method: "GET",
-        redirect: "error",
-        referrerPolicy: "no-referrer",
-        headers: {
-          Accept: "*/*",
-        },
-        cache: "no-store",
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
+    // 5. Stream upstream media with browser UA, platform Referer, safe redirect hops, and timeout
+    const { response: upstream, finalUrl, redirectsFollowed } =
+      await fetchWithSafeRedirects(initialTarget, { timeoutMs: 15_000 });
 
     if (!upstream.ok || !upstream.body) {
+      logger.warn("media_proxy.upstream_rejected", {
+        host: finalUrl.hostname,
+        upstreamStatus: upstream.status,
+        redirectsFollowed,
+        ip: clientIp,
+      });
+
+      const statusMessage =
+        upstream.status === 403
+          ? "Server CDN menolak akses otomatis. Silakan klik tombol 'Download' atau 'Buka' langsung pada tab Video."
+          : upstream.status === 404 || upstream.status === 410
+            ? "Tautan media sudah kedaluwarsa. Silakan ambil ulang link videonya."
+            : "Gagal mengambil media dari sumber. Silakan coba lagi atau gunakan tombol 'Buka'.";
+
       return NextResponse.json(
-        { ok: false, error: { message: "Gagal mengambil media dari sumber." } },
-        { status: 502 }
+        {
+          ok: false,
+          error: {
+            code:
+              upstream.status === 404 || upstream.status === 410
+                ? ErrorCode.MEDIA_NOT_FOUND
+                : ErrorCode.PROVIDER_UNAVAILABLE,
+            message: statusMessage,
+          },
+        },
+        {
+          status: upstream.status === 404 || upstream.status === 410 ? 404 : 502,
+          headers: {
+            "Cache-Control": "no-store, max-age=0",
+            "X-Content-Type-Options": "nosniff",
+          },
+        }
       );
     }
 
@@ -125,34 +115,47 @@ export async function GET(request: Request): Promise<Response> {
       }
     }
 
+    const rawContentType =
+      upstream.headers.get("content-type") ?? "application/octet-stream";
+    const safeContentType = rawContentType.replace(/[\r\n]/g, "").trim();
+
     const responseHeaders = new Headers({
       "Cache-Control": "no-store, max-age=0",
       "X-Content-Type-Options": "nosniff",
-      "Content-Type":
-        upstream.headers.get("content-type") ?? "application/octet-stream",
+      "Content-Type": safeContentType || "application/octet-stream",
     });
-    if (contentLengthHeader) {
-      responseHeaders.set("Content-Length", contentLengthHeader);
+    if (contentLengthHeader && /^\d+$/.test(contentLengthHeader.trim())) {
+      responseHeaders.set("Content-Length", contentLengthHeader.trim());
     }
 
     logger.info("media_proxy.stream_start", {
-      host: targetUrl.hostname,
+      host: finalUrl.hostname,
+      redirectsFollowed,
       contentLength: contentLengthHeader ?? "unknown",
       ip: clientIp,
     });
 
-    // Stream directly without buffering the whole file in server memory
+    // True streaming — never buffers whole video in server memory
     return new Response(upstream.body, {
       status: 200,
       headers: responseHeaders,
     });
   } catch (error) {
     const appErr = toAppError(error);
+    const causeMsg =
+      error instanceof Error && error.cause instanceof Error
+        ? error.cause.message
+        : error instanceof Error
+          ? error.message
+          : "unknown";
+
     logger.warn("media_proxy.failed", {
       code: appErr.code,
       status: appErr.status,
+      reason: causeMsg.slice(0, 160),
       ip: clientIp,
     });
+
     return NextResponse.json(
       { ok: false, error: { code: appErr.code, message: appErr.message } },
       {

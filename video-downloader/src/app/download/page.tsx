@@ -30,6 +30,9 @@ export default function HomePage() {
   const [honeypot, setHoneypot] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingYoutubeMp3, setIsFetchingYoutubeMp3] = useState(false);
+  const [fetchingYoutubeQuality, setFetchingYoutubeQuality] = useState<
+    string | null
+  >(null);
   const [result, setResult] = useState<NormalizedMediaResult | null>(null);
   const [cacheStatus, setCacheStatus] = useState<"hit" | "coalesced" | "miss">("miss");
   const [errorState, setErrorState] = useState<{
@@ -164,6 +167,58 @@ export default function HomePage() {
       );
     },
     [scheduleAutoClear]
+  );
+
+  const handleFetchYoutubeQuality = useCallback(
+    async (quality: "1080p" | "720p" | "480p" | "360p") => {
+      if (!result || fetchingYoutubeQuality) return;
+
+      // Client-side cache: skip API call if this resolution is already loaded
+      const alreadyExists = result.formats.some(
+        (f) => f.kind === "video" && f.quality.toLowerCase().includes(quality)
+      );
+      if (alreadyExists) {
+        notify("info", `Resolusi ${quality} sudah siap diunduh.`);
+        return;
+      }
+
+      setFetchingYoutubeQuality(quality);
+      try {
+        const response = await extractMedia(result.sourceUrl, {
+          website: honeypot,
+          requestedFormat: quality,
+        });
+        const newVideos = response.data.formats.filter(
+          (f) => f.kind === "video"
+        );
+        if (newVideos.length === 0) {
+          notify("error", `Resolusi ${quality} tidak tersedia untuk video ini.`);
+          return;
+        }
+        setResult((prev) => {
+          if (!prev) return prev;
+          const existingUrls = new Set(prev.formats.map((f) => f.url));
+          const uniqueVideos = newVideos.filter(
+            (v) => !existingUrls.has(v.url)
+          );
+          if (uniqueVideos.length === 0) return prev;
+          return {
+            ...prev,
+            formats: [...prev.formats, ...uniqueVideos],
+          };
+        });
+        notify("success", `Resolusi ${quality} siap diunduh!`);
+      } catch (error) {
+        const msg =
+          error instanceof ClientApiError
+            ? error.message
+            : `Resolusi ${quality} tidak tersedia untuk video ini.`;
+        notify("error", msg);
+      } finally {
+        setFetchingYoutubeQuality(null);
+      }
+    },
+    [fetchingYoutubeQuality, honeypot, notify, result]
   );
 
   const handleFetchYoutubeMp3 = useCallback(async () => {
@@ -301,6 +356,9 @@ export default function HomePage() {
               title={result.title}
               platform={result.platform}
               formats={result.formats}
+              availableQualities={result.availableQualities}
+              fetchingYoutubeQuality={fetchingYoutubeQuality}
+              onFetchYoutubeQuality={handleFetchYoutubeQuality}
               isFetchingYoutubeMp3={isFetchingYoutubeMp3}
               onFetchYoutubeMp3={handleFetchYoutubeMp3}
               onDownloadStarted={handleDownloadStarted}

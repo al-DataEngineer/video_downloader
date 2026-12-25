@@ -471,6 +471,11 @@ export function normalizeRapidApiPayload(
     .filter((f) => f.kind === "audio")
     .sort((a, b) => qualityScore(b) - qualityScore(a));
 
+  const availableQualities =
+    context.platform === "youtube" && context.requestedFormat !== "mp3"
+      ? ["1080p", "720p", "480p", "360p"]
+      : undefined;
+
   return {
     platform: context.platform,
     sourceUrl: context.sourceUrl,
@@ -479,6 +484,7 @@ export function normalizeRapidApiPayload(
     durationSeconds,
     thumbnailUrl,
     formats: [...videos, ...audios],
+    ...(availableQualities ? { availableQualities } : {}),
     provider: context.providerName,
     cached: false,
     extractedAt: new Date().toISOString(),

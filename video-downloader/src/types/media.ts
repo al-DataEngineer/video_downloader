@@ -13,7 +13,13 @@ export type PlatformId = z.infer<typeof PlatformIdSchema>;
 export const FormatKindSchema = z.enum(["video", "audio"]);
 export type FormatKind = z.infer<typeof FormatKindSchema>;
 
-export const RequestedFormatSchema = z.enum(["1080p", "720p", "mp3"]);
+export const RequestedFormatSchema = z.enum([
+  "1080p",
+  "720p",
+  "480p",
+  "360p",
+  "mp3",
+]);
 export type RequestedFormat = z.infer<typeof RequestedFormatSchema>;
 
 export const MediaFormatSchema = z.object({
@@ -39,6 +45,7 @@ export const NormalizedMediaResultSchema = z.object({
   durationSeconds: z.number().nonnegative().nullable().optional(),
   thumbnailUrl: z.string().url().nullable().optional(),
   formats: z.array(MediaFormatSchema).min(1),
+  availableQualities: z.array(z.string()).optional(),
   provider: z.string().min(1),
   cached: z.boolean().default(false),
   extractedAt: z.string().datetime(),

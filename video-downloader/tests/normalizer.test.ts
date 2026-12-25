@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ErrorCode, isAppError } from "@/lib/errors";
 import { normalizeRapidApiPayload } from "@/lib/providers/rapidapi-generic";
+import { ExtractRequestSchema, RequestedFormatSchema } from "@/types/media";
 
 describe("normalizeRapidApiPayload", () => {
   it("normalizes Social Download All in One style medias[] payload", () => {
@@ -297,5 +298,37 @@ describe("normalizeRapidApiPayload", () => {
     ]);
     expect(result.formats[0]?.hasAudio).toBe(true);
     expect(result.formats[3]?.hasAudio).toBe(false);
+  });
+
+  it("exposes availableQualities for YouTube video results and validates RequestedFormatSchema strictly", () => {
+    const yt = normalizeRapidApiPayload(
+      {
+        ok: true,
+        filename: "Sample (720p).mp4",
+        download_url: "https://cdn.example.com/yt-720.mp4",
+      },
+      {
+        sourceUrl: "https://www.youtube.com/watch?v=abc123",
+        platform: "youtube",
+        providerName: "rapidapi-primary",
+        requestedFormat: "720p",
+      }
+    );
+
+    expect(yt.availableQualities).toEqual(["1080p", "720p", "480p", "360p"]);
+
+    for (const q of ["1080p", "720p", "480p", "360p", "mp3"]) {
+      expect(RequestedFormatSchema.safeParse(q).success).toBe(true);
+    }
+    for (const bad of ["4k", "9999p", "flac", "evil"]) {
+      expect(RequestedFormatSchema.safeParse(bad).success).toBe(false);
+    }
+    expect(
+      ExtractRequestSchema.safeParse({
+        url: "https://www.youtube.com/watch?v=abc123",
+        requestedFormat: "480p",
+        extraBadField: true,
+      }).success
+    ).toBe(false);
   });
 });

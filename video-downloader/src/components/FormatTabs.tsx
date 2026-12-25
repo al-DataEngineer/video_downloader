@@ -21,10 +21,25 @@ import {
 import { formatFileSize, sanitizeFilename } from "@/lib/client/formatters";
 import type { MediaFormat, PlatformId } from "@/types/media";
 
+type YouTubeQuality = "1080p" | "720p" | "480p" | "360p";
+
+const YOUTUBE_QUALITY_OPTIONS: readonly {
+  id: YouTubeQuality;
+  label: string;
+}[] = [
+  { id: "1080p", label: "1080p Full HD" },
+  { id: "720p", label: "720p HD" },
+  { id: "480p", label: "480p SD" },
+  { id: "360p", label: "360p Hemat" },
+];
+
 interface FormatTabsProps {
   title: string;
   platform: PlatformId;
   formats: MediaFormat[];
+  availableQualities?: string[];
+  fetchingYoutubeQuality?: string | null;
+  onFetchYoutubeQuality?: (quality: YouTubeQuality) => Promise<void>;
   isFetchingYoutubeMp3: boolean;
   onFetchYoutubeMp3: () => Promise<void>;
   onDownloadStarted: (format: MediaFormat) => void;
@@ -36,6 +51,9 @@ export function FormatTabs({
   title,
   platform,
   formats,
+  availableQualities,
+  fetchingYoutubeQuality = null,
+  onFetchYoutubeQuality,
   isFetchingYoutubeMp3,
   onFetchYoutubeMp3,
   onDownloadStarted,
@@ -183,6 +201,51 @@ export function FormatTabs({
       <div className="space-y-2.5">
         {activeTab === "video" && (
           <>
+            {platform === "youtube" &&
+              onFetchYoutubeQuality &&
+              (availableQualities?.length ?? 0) > 0 && (
+                <div className="rounded-2xl border border-green-400/35 bg-slate-950/60 p-3 space-y-2">
+                  <p className="text-[11px] font-medium text-slate-300">
+                    Pilih resolusi lain (diambil hanya saat diklik):
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {YOUTUBE_QUALITY_OPTIONS.map((opt) => {
+                      const alreadyLoaded = videos.some((v) =>
+                        v.quality.toLowerCase().includes(opt.id)
+                      );
+                      const isLoadingThis = fetchingYoutubeQuality === opt.id;
+                      const isDisabled = Boolean(fetchingYoutubeQuality);
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isDisabled || alreadyLoaded}
+                          onClick={() => onFetchYoutubeQuality(opt.id)}
+                          className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-[11px] font-semibold transition ${
+                            alreadyLoaded
+                              ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-300 cursor-default"
+                              : "border-green-400/45 bg-slate-900/80 text-slate-100 hover:border-green-300 hover:bg-green-500/20 hover:text-green-200 disabled:opacity-55"
+                          }`}
+                        >
+                          {isLoadingThis ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : alreadyLoaded ? (
+                            <Check className="h-3 w-3" />
+                          ) : null}
+                          {opt.label}
+                          {alreadyLoaded && (
+                            <span className="text-[10px] font-medium opacity-90">
+                              · Siap
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
             {videos.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
                 Tidak ada format video yang tersedia. Buka tab Audio untuk mengunduh MP3.

@@ -267,4 +267,35 @@ describe("normalizeRapidApiPayload", () => {
     expect(result.durationSeconds).toBeNull();
     expect(result.formats).toHaveLength(1);
   });
+
+  it("keeps all unique resolutions sorted highest-to-lowest and groups video_only below audio streams", () => {
+    const result = normalizeRapidApiPayload(
+      {
+        ok: true,
+        title: "Multi Quality Sample",
+        formats: [
+          { url: "https://cdn.example.com/360.mp4", height: 360, ext: "mp4", size: 2_000_000 },
+          { url: "https://cdn.example.com/1080-noaudio.mp4", qualityLabel: "1080p", ext: "mp4", video_only: true, size: 20_000_000 },
+          { url: "https://cdn.example.com/720.mp4", height: 720, ext: "mp4", size: 8_000_000 },
+          { url: "https://cdn.example.com/720-dup.mp4", height: 720, ext: "mp4", size: 8_000_000 },
+          { url: "https://cdn.example.com/480.mp4", resolution: "480p", ext: "mp4", size: 4_500_000 },
+        ],
+      },
+      {
+        sourceUrl: "https://www.youtube.com/watch?v=multi123",
+        platform: "youtube",
+        providerName: "rapidapi-primary",
+      }
+    );
+
+    expect(result.formats).toHaveLength(4);
+    expect(result.formats.map((f) => f.quality)).toEqual([
+      "720p",
+      "480p",
+      "360p",
+      "1080p",
+    ]);
+    expect(result.formats[0]?.hasAudio).toBe(true);
+    expect(result.formats[3]?.hasAudio).toBe(false);
+  });
 });

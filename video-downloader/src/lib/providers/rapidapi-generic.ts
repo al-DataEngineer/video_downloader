@@ -103,12 +103,24 @@ function inferContainer(rawExt: string | null, url: string, kind: "video" | "aud
 function qualityScore(format: MediaFormat): number {
   const q = format.quality.toLowerCase();
   const numeric = q.match(/(\d{3,4})p/);
-  const base = numeric?.[1] ? Number.parseInt(numeric[1], 10) : 0;
-  const watermarkBonus = format.isWatermarkFree ? 500 : 0;
-  const hdBonus = q.includes("hd") || q.includes("high") || q.includes("best") ? 200 : 0;
-  const audioBonus = format.hasAudio ? 50 : 0;
+  const base = numeric?.[1]
+    ? Number.parseInt(numeric[1], 10)
+    : q.includes("4k") || q.includes("uhd")
+      ? 2160
+      : q.includes("2k") || q.includes("qhd")
+        ? 1440
+        : q.includes("fhd") || q.includes("full hd")
+          ? 1080
+          : q.includes("hd") || q.includes("high") || q.includes("best")
+            ? 720
+            : q.includes("sd") || q.includes("low")
+              ? 360
+              : 0;
+  // Keep streams WITH audio grouped above video-only streams
+  const audioGroupBonus = format.hasAudio !== false ? 10_000 : 0;
+  const watermarkBonus = format.isWatermarkFree ? 200 : 0;
   const mp4Bonus = format.container === "mp4" || format.container === "mp3" ? 20 : 0;
-  return watermarkBonus + base + hdBonus + audioBonus + mp4Bonus;
+  return audioGroupBonus + base + watermarkBonus + mp4Bonus;
 }
 
 function inferKind(rawType: string | null, quality: string, container: string): "video" | "audio" {
@@ -129,6 +141,7 @@ function inferKind(rawType: string | null, quality: string, container: string): 
 function pushFormat(
   target: MediaFormat[],
   seenUrls: Set<string>,
+  seenSignatures: Set<string>,
   candidate: {
     url: unknown;
     quality?: string | null;
@@ -148,6 +161,12 @@ function pushFormat(
   const tentativeContainer = candidate.container?.trim() || "";
   const kind = inferKind(candidate.type ?? null, rawQuality, tentativeContainer);
   const container = inferContainer(candidate.container ?? null, url, kind);
+  const hasAudio = candidate.hasAudio ?? true;
+  const fileSizeBytes = candidate.fileSizeBytes ?? null;
+
+  // Deduplicate exact duplicate resolution options (same kind, quality, container, audio state, size)
+  const signature = `${kind}|${rawQuality.toLowerCase()}|${container}|${hasAudio}|${fileSizeBytes ?? ""}`;
+  if (seenSignatures.has(signature)) return;
 
   const label =
     candidate.label?.trim() ||
@@ -156,6 +175,7 @@ function pushFormat(
       : `${rawQuality}${candidate.isWatermarkFree ? " · Tanpa Watermark" : ""} (${container.toUpperCase()})`);
 
   seenUrls.add(url);
+  seenSignatures.add(signature);
   target.push({
     id: `${kind}-${target.length + 1}`,
     kind,
@@ -163,8 +183,8 @@ function pushFormat(
     label,
     container,
     url,
-    fileSizeBytes: candidate.fileSizeBytes ?? null,
-    hasAudio: candidate.hasAudio ?? true,
+    fileSizeBytes,
+    hasAudio,
     isWatermarkFree: candidate.isWatermarkFree ?? false,
     mimeType:
       candidate.mimeType ?? (kind === "audio" ? `audio/${container}` : `video/${container}`),
@@ -174,15 +194,20 @@ function pushFormat(
 function parseGenericFormatArray(
   list: unknown[],
   formats: MediaFormat[],
-  seenUrls: Set<string>
+  seenUrls: Set<string>,
+  seenSignatures: Set<string>
 ): void {
   for (const item of list) {
     if (!isRecord(item)) continue;
     const url =
       item.url ?? item.link ?? item.downloadUrl ?? item.download_url ?? item.src;
+    const heightNum = asNumber(item.height);
     const quality =
+      asString(item.qualityLabel) ??
+      asString(item.quality_label) ??
       asString(item.quality) ??
       asString(item.resolution) ??
+      (heightNum && heightNum >= 144 ? `${Math.round(heightNum)}p` : null) ??
       asString(item.format) ??
       asString(item.label) ??
       "HD";
@@ -200,15 +225,18 @@ function parseGenericFormatArray(
     const isWatermarkFree =
       typeof item.no_watermark === "boolean"
         ? item.no_watermark
-        : /no[\s_-]?watermark|hd|clean/i.test(quality);
-    const hasAudio =
-      typeof item.audioAvailable === "boolean"
-        ? item.audioAvailable
-        : typeof item.has_audio === "boolean"
-          ? item.has_audio
-          : true;
+        : /no[\s_-]?watermark|clean/i.test(quality);
+    const isVideoOnly =
+      item.video_only === true ||
+      item.videoOnly === true ||
+      item.hasAudio === false ||
+      item.has_audio === false ||
+      item.audioAvailable === false ||
+      item.audio === false ||
+      asString(item.acodec)?.toLowerCase() === "none";
+    const hasAudio = !isVideoOnly;
 
-    pushFormat(formats, seenUrls, {
+    pushFormat(formats, seenUrls, seenSignatures, {
       url,
       quality,
       container,
@@ -322,6 +350,7 @@ export function normalizeRapidApiPayload(
 
   const formats: MediaFormat[] = [];
   const seenUrls = new Set<string>();
+  const seenSignatures = new Set<string>();
 
   // Shape 1: Array-based formats (medias / formats / links / items)
   const arrayCandidates = [
@@ -334,13 +363,13 @@ export function normalizeRapidApiPayload(
   ];
   for (const list of arrayCandidates) {
     if (Array.isArray(list)) {
-      parseGenericFormatArray(list, formats, seenUrls);
+      parseGenericFormatArray(list, formats, seenUrls, seenSignatures);
     }
   }
 
   // Shape 2: TikWM / flat single-video fields
   if (envelope.hdplay) {
-    pushFormat(formats, seenUrls, {
+    pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.hdplay,
       quality: "1080p HD",
       label: "Video HD · Tanpa Watermark (MP4)",
@@ -352,7 +381,7 @@ export function normalizeRapidApiPayload(
     });
   }
   if (envelope.play) {
-    pushFormat(formats, seenUrls, {
+    pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.play,
       quality: "720p",
       label: "Video Standar · Tanpa Watermark (MP4)",
@@ -364,7 +393,7 @@ export function normalizeRapidApiPayload(
     });
   }
   if (envelope.wmplay) {
-    pushFormat(formats, seenUrls, {
+    pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.wmplay,
       quality: "480p",
       label: "Video Dengan Watermark (MP4)",
@@ -378,7 +407,7 @@ export function normalizeRapidApiPayload(
   const musicCandidate =
     envelope.music ?? envelope.music_url ?? envelope.audio_url;
   if (musicCandidate) {
-    pushFormat(formats, seenUrls, {
+    pushFormat(formats, seenUrls, seenSignatures, {
       url: musicCandidate,
       quality: "128kbps",
       label: "Audio Asli (MP3)",
@@ -417,7 +446,7 @@ export function normalizeRapidApiPayload(
         ? inferContainer(isAudioRequest ? "mp3" : null, flatUrl, "audio")
         : inferContainer(null, flatUrl, "video");
 
-    pushFormat(formats, seenUrls, {
+    pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.download_url ?? envelope.video_url,
       quality: resolvedQuality,
       label:

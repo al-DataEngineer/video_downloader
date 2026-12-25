@@ -11,6 +11,7 @@ import {
   Music,
   Sparkles,
   Volume2,
+  VolumeX,
   Wand2,
 } from "lucide-react";
 import {
@@ -207,10 +208,15 @@ export function FormatTabs({
                             No WM
                           </span>
                         )}
-                        {format.hasAudio !== false && (
+                        {format.hasAudio !== false ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                             <Volume2 className="h-2.5 w-2.5" />
                             Dengan Audio
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                            <VolumeX className="h-2.5 w-2.5" />
+                            Tanpa Audio
                           </span>
                         )}
                       </div>

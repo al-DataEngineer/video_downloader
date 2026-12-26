@@ -472,12 +472,12 @@ export function normalizeRapidApiPayload(
     });
   }
 
-  // Shape 3: TikWM / flat single-video fields
+  // Shape 3: TikWM / flat single-video fields (label jujur tanpa mengarang angka piksel)
   if (envelope.hdplay) {
     pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.hdplay,
-      quality: "1080p",
-      label: "1080p Full HD · Tanpa Watermark (MP4)",
+      quality: "HD",
+      label: "Video HD · Tanpa Watermark (MP4)",
       container: "mp4",
       type: "video",
       fileSizeBytes: asNumber(envelope.hd_size) ? Math.round(asNumber(envelope.hd_size)!) : null,
@@ -488,8 +488,8 @@ export function normalizeRapidApiPayload(
   if (envelope.play) {
     pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.play,
-      quality: "720p",
-      label: "720p HD · Tanpa Watermark (MP4)",
+      quality: "SD",
+      label: "Video Standar · Tanpa Watermark (MP4)",
       container: "mp4",
       type: "video",
       fileSizeBytes: asNumber(envelope.size) ? Math.round(asNumber(envelope.size)!) : null,
@@ -500,8 +500,8 @@ export function normalizeRapidApiPayload(
   if (envelope.wmplay) {
     pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.wmplay,
-      quality: "480p",
-      label: "480p · Watermark (MP4)",
+      quality: "WM",
+      label: "Video · Dengan Watermark (MP4)",
       container: "mp4",
       type: "video",
       fileSizeBytes: asNumber(envelope.wm_size) ? Math.round(asNumber(envelope.wm_size)!) : null,

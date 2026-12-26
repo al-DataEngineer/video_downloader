@@ -40,12 +40,54 @@ describe("TikWmProvider (TikTok multi-variant)", () => {
     expect(calledUrl).toContain("hd=1");
     expect(result.provider).toBe("tikwm-tiktok");
     expect(result.formats).toHaveLength(4);
-    expect(result.formats[0]?.label).toContain("1080p Full HD");
+    expect(result.formats[0]?.label).toContain("Video HD · Tanpa Watermark");
     expect(result.formats[0]?.fileSizeBytes).toBe(1245484);
-    expect(result.formats[1]?.label).toContain("720p HD");
-    expect(result.formats[2]?.label).toContain("Watermark");
+    expect(result.formats[1]?.label).toContain("Video Standar · Tanpa Watermark");
+    expect(result.formats[2]?.label).toContain("Dengan Watermark");
     expect(result.formats[3]?.kind).toBe("audio");
     expect(isTikTokCdnHost("api16-normal-useast5.tiktokv.us")).toBe(true);
+  });
+
+  it("refines identical TikWM reported sizes using safe HEAD Content-Length probes", async () => {
+    const mockFetch = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (init?.method === "HEAD") {
+        if (url.includes("hd.mp4")) {
+          return new Response(null, { status: 200, headers: { "content-length": "5200000" } });
+        }
+        if (url.includes("sd.mp4")) {
+          return new Response(null, { status: 200, headers: { "content-length": "2400000" } });
+        }
+        return new Response(null, { status: 403 });
+      }
+      return new Response(
+        JSON.stringify({
+          code: 0,
+          data: {
+            title: "Same Size Test",
+            hdplay: "https://v16.tiktokcdn-us.com/hd.mp4",
+            hd_size: 82500000,
+            play: "https://v16.tiktokcdn-us.com/sd.mp4",
+            size: 82500000,
+            wmplay: "https://v16.tiktokcdn-us.com/wm.mp4",
+            wm_size: 82500000,
+          },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    });
+
+    const provider = new TikWmProvider({ fetchImpl: mockFetch });
+    const result = await provider.extract({
+      url: "https://www.tiktok.com/@user/video/456",
+      platform: "tiktok",
+      requestId: "req-head",
+    });
+
+    expect(result.formats[0]?.fileSizeBytes).toBe(5200000);
+    expect(result.formats[1]?.fileSizeBytes).toBe(2400000);
+    // Fallback gracefully to original value when HEAD returns 403
+    expect(result.formats[2]?.fileSizeBytes).toBe(82500000);
   });
 
   it("falls back transparently to RapidAPI when TikWM returns an error", async () => {
@@ -92,3 +134,4 @@ describe("TikWmProvider (TikTok multi-variant)", () => {
     expect(result.title).toBe("Fallback OK");
   });
 });
+

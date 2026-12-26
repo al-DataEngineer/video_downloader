@@ -10,6 +10,7 @@ const TIKTOK_CDN_SUFFIXES = [
   "tiktokcdn-us.com",
   "tiktokcdn-eu.com",
   "tiktokv.com",
+  "tiktokv.us",
   "tiktok.com",
   "ibyteimg.com",
   "byteoversea.com",

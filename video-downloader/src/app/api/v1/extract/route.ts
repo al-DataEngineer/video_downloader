@@ -149,7 +149,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       env.CACHE_MAX_ENTRIES
     );
     const cacheKey = `${env.effectiveMode}:${validated.platform}:${validated.normalizedUrl}:${requestedFormat ?? "default"}`;
-    const providers = buildProviderChain(env);
+    const providers = buildProviderChain(env, validated.platform);
 
     const { value, status: cacheStatus } = await cache.getOrCoalesce(
       cacheKey,

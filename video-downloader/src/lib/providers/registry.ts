@@ -3,8 +3,9 @@ import { AppError, ErrorCode } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { MockMediaProvider } from "@/lib/providers/mock-provider";
 import { RapidApiGenericProvider } from "@/lib/providers/rapidapi-generic";
+import { TikWmProvider } from "@/lib/providers/tikwm";
 import type { MediaProvider, ProviderExtractInput } from "@/lib/providers/types";
-import type { NormalizedMediaResult } from "@/types/media";
+import type { NormalizedMediaResult, PlatformId } from "@/types/media";
 
 interface CircuitState {
   failures: number;
@@ -49,12 +50,21 @@ export function resetCircuitBreakers(): void {
   circuitStates.clear();
 }
 
-export function buildProviderChain(env: ServerEnv): MediaProvider[] {
+export function buildProviderChain(
+  env: ServerEnv,
+  platform?: PlatformId
+): MediaProvider[] {
   if (env.effectiveMode === "mock") {
     return [new MockMediaProvider()];
   }
 
   const providers: MediaProvider[] = [];
+
+  // Khusus TikTok: gunakan TikWM (hd=1) terlebih dahulu untuk varian HD/SD No WM,
+  // Watermark, dan MP3 asli; otomatis fallback ke RapidAPI jika gagal.
+  if (platform === "tiktok") {
+    providers.push(new TikWmProvider());
+  }
 
   if (env.hasPrimaryRapidApi && env.RAPIDAPI_ENDPOINT_URL) {
     providers.push(

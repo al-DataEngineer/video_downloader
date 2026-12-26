@@ -3,25 +3,63 @@ import {
   assertSafeProxyTarget,
   buildUpstreamHeaders,
   fetchWithSafeRedirects,
+  isKnownMediaCdnHost,
   isTikTokCdnHost,
 } from "../src/lib/security/media-proxy-guard";
+import { normalizeRapidApiPayload } from "../src/lib/providers/rapidapi-generic";
 import { validateMediaUrl } from "../src/lib/security/url-validator";
 
-describe("TikTok URL validation & CDN proxy guard", () => {
-  it("accepts all official TikTok link formats", () => {
-    expect(
-      validateMediaUrl("https://vt.tiktok.com/ZS1234567/").platform
-    ).toBe("tiktok");
-    expect(
-      validateMediaUrl("https://vm.tiktok.com/ZM9876543/").platform
-    ).toBe("tiktok");
-    expect(
-      validateMediaUrl("https://www.tiktok.com/t/ZP8abcdef/").platform
-    ).toBe("tiktok");
-    expect(
-      validateMediaUrl("https://www.tiktok.com/@creator/video/7123456789012345678")
-        .platform
-    ).toBe("tiktok");
+describe("All-platform URL validation & CDN proxy guard", () => {
+  it("accepts all official link formats across TikTok, YouTube, IG, FB, and X", () => {
+    expect(validateMediaUrl("https://vt.tiktok.com/ZS1234567/").platform).toBe("tiktok");
+    expect(validateMediaUrl("https://vm.tiktok.com/ZM9876543/").platform).toBe("tiktok");
+    expect(validateMediaUrl("https://www.tiktok.com/t/ZP8abcdef/").platform).toBe("tiktok");
+    expect(validateMediaUrl("https://www.tiktok.com/@creator/video/7123456789012345678").platform).toBe("tiktok");
+    expect(validateMediaUrl("https://www.tiktok.com/@creator/photo/7123456789012345678").platform).toBe("tiktok");
+
+    expect(validateMediaUrl("https://www.youtube.com/watch?v=LXb3EKWsInQ").platform).toBe("youtube");
+    expect(validateMediaUrl("https://youtu.be/LXb3EKWsInQ").platform).toBe("youtube");
+    expect(validateMediaUrl("https://www.youtube.com/shorts/abcdef12345").platform).toBe("youtube");
+
+    const ig = validateMediaUrl("https://www.instagram.com/reel/CxYZ123/?igsh=abc123");
+    expect(ig.platform).toBe("instagram");
+    expect(ig.normalizedUrl).not.toContain("igsh=");
+
+    expect(validateMediaUrl("https://www.facebook.com/reel/1234567890").platform).toBe("facebook");
+    expect(validateMediaUrl("https://fb.watch/abc123/").platform).toBe("facebook");
+    expect(validateMediaUrl("https://www.facebook.com/share/r/xyz123/").platform).toBe("facebook");
+    expect(validateMediaUrl("https://www.facebook.com/share/v/xyz123/").platform).toBe("facebook");
+
+    expect(validateMediaUrl("https://x.com/user/status/123456789").platform).toBe("x");
+    expect(validateMediaUrl("https://twitter.com/user/status/123456789").platform).toBe("x");
+  });
+
+  it("recognizes official CDN hosts across all 5 platforms and assigns proper Referer", () => {
+    const cases: Array<[string, string]> = [
+      ["https://v16me.tiktokcdn.com/video/tos/test.mp4", "https://www.tiktok.com/"],
+      ["https://scontent.cdninstagram.com/v/test.mp4", "https://www.instagram.com/"],
+      ["https://video.fbcdn.net/v/test.mp4", "https://www.facebook.com/"],
+      ["https://video.twimg.com/ext_tw_video/test.mp4", "https://x.com/"],
+      ["https://rr1---sn-test.googlevideo.com/videoplayback", "https://www.youtube.com/"],
+    ];
+    for (const [url, expectedReferer] of cases) {
+      const parsed = assertSafeProxyTarget(url);
+      expect(isKnownMediaCdnHost(parsed.hostname)).toBe(true);
+      expect(buildUpstreamHeaders(parsed).Referer).toBe(expectedReferer);
+    }
+  });
+
+  it("returns friendly non-500 error for unsupported TikTok /photo/ slideshow", () => {
+    expect(() =>
+      normalizeRapidApiPayload(
+        { ok: true, data: { title: "Slide foto" } },
+        {
+          sourceUrl: "https://www.tiktok.com/@creator/photo/7123456789012345678",
+          platform: "tiktok",
+          providerName: "rapidapi-primary",
+        }
+      )
+    ).toThrowError(/slide foto TikTok/i);
   });
 
   it("allows official TikTok CDN hosts and blocks SSRF targets", () => {

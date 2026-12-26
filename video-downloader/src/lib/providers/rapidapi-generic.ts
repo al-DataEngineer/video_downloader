@@ -461,6 +461,15 @@ export function normalizeRapidApiPayload(
   }
 
   if (formats.length === 0) {
+    if (
+      context.platform === "tiktok" &&
+      /\/photo\/\d+/i.test(context.sourceUrl)
+    ) {
+      throw new AppError(ErrorCode.NO_FORMATS_AVAILABLE, {
+        message:
+          "Postingan slide foto TikTok saat ini belum didukung sebagai video MP4. Silakan gunakan tautan video TikTok.",
+      });
+    }
     throw new AppError(ErrorCode.NO_FORMATS_AVAILABLE);
   }
 

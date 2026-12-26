@@ -118,6 +118,37 @@ export async function GET(request: Request): Promise<Response> {
     const rawContentType =
       upstream.headers.get("content-type") ?? "application/octet-stream";
     const safeContentType = rawContentType.replace(/[\r\n]/g, "").trim();
+    const lowerContentType = safeContentType.toLowerCase();
+
+    // Tolak halaman blokir HTML/JSON yang menyamar sebagai HTTP 200 dari CDN
+    if (
+      lowerContentType.startsWith("text/html") ||
+      lowerContentType.startsWith("application/json")
+    ) {
+      await upstream.body.cancel().catch(() => {});
+      logger.warn("media_proxy.unexpected_content_type", {
+        host: finalUrl.hostname,
+        contentType: safeContentType,
+        ip: clientIp,
+      });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: {
+            code: ErrorCode.PROVIDER_UNAVAILABLE,
+            message:
+              "Server CDN mengembalikan halaman bukan media. Silakan klik tombol 'Download' atau 'Buka' langsung pada tab Video.",
+          },
+        },
+        {
+          status: 502,
+          headers: {
+            "Cache-Control": "no-store, max-age=0",
+            "X-Content-Type-Options": "nosniff",
+          },
+        }
+      );
+    }
 
     const responseHeaders = new Headers({
       "Cache-Control": "no-store, max-age=0",

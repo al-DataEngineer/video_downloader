@@ -20,8 +20,25 @@ const TIKTOK_CDN_SUFFIXES = [
 
 const INSTAGRAM_CDN_SUFFIXES = [
   "cdninstagram.com",
-  "fbcdn.net",
   "instagram.com",
+] as const;
+
+const FACEBOOK_CDN_SUFFIXES = [
+  "fbcdn.net",
+  "facebook.com",
+  "fb.watch",
+] as const;
+
+const X_CDN_SUFFIXES = [
+  "twimg.com",
+  "x.com",
+  "twitter.com",
+] as const;
+
+const YOUTUBE_CDN_SUFFIXES = [
+  "googlevideo.com",
+  "youtube.com",
+  "ytimg.com",
 ] as const;
 
 function matchesSuffix(hostname: string, suffixes: readonly string[]): boolean {
@@ -35,6 +52,28 @@ export function isTikTokCdnHost(hostname: string): boolean {
 
 export function isInstagramCdnHost(hostname: string): boolean {
   return matchesSuffix(hostname, INSTAGRAM_CDN_SUFFIXES);
+}
+
+export function isFacebookCdnHost(hostname: string): boolean {
+  return matchesSuffix(hostname, FACEBOOK_CDN_SUFFIXES);
+}
+
+export function isXCdnHost(hostname: string): boolean {
+  return matchesSuffix(hostname, X_CDN_SUFFIXES);
+}
+
+export function isYouTubeCdnHost(hostname: string): boolean {
+  return matchesSuffix(hostname, YOUTUBE_CDN_SUFFIXES);
+}
+
+export function isKnownMediaCdnHost(hostname: string): boolean {
+  return (
+    isTikTokCdnHost(hostname) ||
+    isInstagramCdnHost(hostname) ||
+    isFacebookCdnHost(hostname) ||
+    isXCdnHost(hostname) ||
+    isYouTubeCdnHost(hostname)
+  );
 }
 
 /**
@@ -87,6 +126,12 @@ export function buildUpstreamHeaders(targetUrl: URL): Record<string, string> {
     headers.Referer = "https://www.tiktok.com/";
   } else if (isInstagramCdnHost(targetUrl.hostname)) {
     headers.Referer = "https://www.instagram.com/";
+  } else if (isFacebookCdnHost(targetUrl.hostname)) {
+    headers.Referer = "https://www.facebook.com/";
+  } else if (isXCdnHost(targetUrl.hostname)) {
+    headers.Referer = "https://x.com/";
+  } else if (isYouTubeCdnHost(targetUrl.hostname)) {
+    headers.Referer = "https://www.youtube.com/";
   }
 
   return headers;

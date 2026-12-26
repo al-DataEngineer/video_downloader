@@ -338,4 +338,69 @@ describe("normalizeRapidApiPayload", () => {
       }).success
     ).toBe(false);
   });
+
+  it("normalizes X (Twitter) variants[], skips m3u8, deduplicates by highest bitrate, and sorts 4K -> 2K -> 1080p -> 720p", () => {
+    const res = normalizeRapidApiPayload(
+      {
+        title: "Rocket Launch 4K",
+        variants: [
+          { url: "https://video.twimg.com/playlist.m3u8", content_type: "application/x-mpegURL" },
+          { url: "https://video.twimg.com/720-low.mp4", content_type: "video/mp4", width: 1280, height: 720, bitrate: 832000 },
+          { url: "https://video.twimg.com/720-high.mp4", content_type: "video/mp4", width: 1280, height: 720, bitrate: 2176000 },
+          { url: "https://video.twimg.com/1080.mp4", content_type: "video/mp4", width: 1920, height: 1080, bitrate: 5000000 },
+          { url: "https://video.twimg.com/2160.mp4", content_type: "video/mp4", width: 3840, height: 2160, bitrate: 15000000 },
+          { url: "https://video.twimg.com/1440.mp4", content_type: "video/mp4", width: 2560, height: 1440, bitrate: 9000000 },
+        ],
+      },
+      {
+        sourceUrl: "https://x.com/spacex/status/999",
+        platform: "x",
+        providerName: "rapidapi-primary",
+      }
+    );
+
+    expect(res.formats.map((f) => f.quality)).toEqual(["2160p", "1440p", "1080p", "720p"]);
+    expect(res.formats[3]?.url).toBe("https://video.twimg.com/720-high.mp4");
+    expect(res.availableQualities).toBeUndefined();
+  });
+
+  it("normalizes Facebook flat hd & sd fields without inventing fake 2K/4K options", () => {
+    const res = normalizeRapidApiPayload(
+      {
+        title: "Video FB Publik",
+        sd: "https://video.fbcdn.net/v/sd.mp4",
+        hd: "https://video.fbcdn.net/v/hd.mp4",
+      },
+      {
+        sourceUrl: "https://www.facebook.com/reel/12345",
+        platform: "facebook",
+        providerName: "rapidapi-primary",
+      }
+    );
+
+    expect(res.formats.map((f) => f.quality)).toEqual(["HD", "SD"]);
+    expect(res.availableQualities).toBeUndefined();
+  });
+
+  it("sorts TikTok No Watermark HD/SD above Watermark variant", () => {
+    const res = normalizeRapidApiPayload(
+      {
+        title: "TikTok Dance",
+        wmplay: "https://v16.tiktokcdn.com/wm.mp4",
+        play: "https://v16.tiktokcdn.com/sd-nowm.mp4",
+        hdplay: "https://v16.tiktokcdn.com/hd-nowm.mp4",
+      },
+      {
+        sourceUrl: "https://www.tiktok.com/@user/video/123",
+        platform: "tiktok",
+        providerName: "rapidapi-primary",
+      }
+    );
+
+    expect(res.formats.map((f) => f.url)).toEqual([
+      "https://v16.tiktokcdn.com/hd-nowm.mp4",
+      "https://v16.tiktokcdn.com/sd-nowm.mp4",
+      "https://v16.tiktokcdn.com/wm.mp4",
+    ]);
+  });
 });

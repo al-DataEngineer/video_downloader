@@ -273,6 +273,26 @@ export function FormatTabs({
                         <span className="text-sm font-semibold text-white">
                           {format.label}
                         </span>
+                        {/2160p|4k|uhd/i.test(format.quality) && (
+                          <span className="inline-flex items-center rounded-full bg-amber-500/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300 ring-1 ring-amber-400/40">
+                            4K UHD
+                          </span>
+                        )}
+                        {/1440p|2k|qhd/i.test(format.quality) && (
+                          <span className="inline-flex items-center rounded-full bg-violet-500/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-200 ring-1 ring-violet-400/40">
+                            2K QHD
+                          </span>
+                        )}
+                        {/1080p|fhd|full hd/i.test(format.quality) && (
+                          <span className="inline-flex items-center rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                            Full HD
+                          </span>
+                        )}
+                        {/^720p|^hd$/i.test(format.quality.trim()) && (
+                          <span className="inline-flex items-center rounded-full bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-cyan-300">
+                            HD
+                          </span>
+                        )}
                         {format.isWatermarkFree && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-300">
                             <Sparkles className="h-2.5 w-2.5" />
@@ -287,7 +307,7 @@ export function FormatTabs({
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
                             <VolumeX className="h-2.5 w-2.5" />
-                            Tanpa Audio
+                            Video Only · Tanpa Audio
                           </span>
                         )}
                       </div>

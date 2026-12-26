@@ -100,27 +100,58 @@ function inferContainer(rawExt: string | null, url: string, kind: "video" | "aud
   return kind === "audio" ? "mp3" : "mp4";
 }
 
-function qualityScore(format: MediaFormat): number {
-  const q = format.quality.toLowerCase();
+function parseResolutionNumber(rawQuality: string): number {
+  const q = rawQuality.toLowerCase();
   const numeric = q.match(/(\d{3,4})p/);
-  const base = numeric?.[1]
-    ? Number.parseInt(numeric[1], 10)
-    : q.includes("4k") || q.includes("uhd")
-      ? 2160
-      : q.includes("2k") || q.includes("qhd")
-        ? 1440
-        : q.includes("fhd") || q.includes("full hd")
-          ? 1080
-          : q.includes("hd") || q.includes("high") || q.includes("best")
-            ? 720
-            : q.includes("sd") || q.includes("low")
-              ? 360
-              : 0;
-  // Keep streams WITH audio grouped above video-only streams
+  if (numeric?.[1]) return Number.parseInt(numeric[1], 10);
+  if (q.includes("2160") || q.includes("4k") || q.includes("uhd")) return 2160;
+  if (q.includes("1440") || q.includes("2k") || q.includes("qhd")) return 1440;
+  if (q.includes("1080") || q.includes("fhd") || q.includes("full hd")) return 1080;
+  if (q.includes("720") || q.includes("hd") || q.includes("high") || q.includes("best")) return 720;
+  if (q.includes("480") || q.includes("sd")) return 480;
+  if (q.includes("360") || q.includes("low")) return 360;
+  return 0;
+}
+
+function formatCanonicalQualityLabel(
+  rawQuality: string,
+  container: string,
+  isWatermarkFree: boolean,
+  isWatermarkExplicit: boolean,
+  kind: "video" | "audio"
+): string {
+  const extUpper = container.toUpperCase();
+  if (kind === "audio") {
+    return `${rawQuality === "HD" ? "Audio Asli" : rawQuality} (${extUpper})`;
+  }
+  const res = parseResolutionNumber(rawQuality);
+  let tier = rawQuality;
+  if (res >= 2160) tier = "4K UHD (2160p)";
+  else if (res >= 1440) tier = "2K QHD (1440p)";
+  else if (res >= 1080) tier = "1080p Full HD";
+  else if (res >= 720 && /^720p/i.test(rawQuality)) tier = "720p HD";
+  else if (rawQuality.trim().toLowerCase() === "hd") tier = "HD";
+  else if (rawQuality.trim().toLowerCase() === "sd") tier = "SD";
+
+  const wmTag = isWatermarkFree
+    ? " · Tanpa Watermark"
+    : isWatermarkExplicit
+      ? " · Watermark"
+      : "";
+  return `${tier}${wmTag} (${extUpper})`;
+}
+
+function qualityScore(format: MediaFormat): number {
+  const base = parseResolutionNumber(format.quality);
+  // Group: audio-bearing & non-watermarked highest, then video-only, then watermarked lowest
   const audioGroupBonus = format.hasAudio !== false ? 10_000 : 0;
-  const watermarkBonus = format.isWatermarkFree ? 200 : 0;
+  const watermarkBonus = format.isWatermarkFree
+    ? 500
+    : /watermark/i.test(format.label) && !/tanpa watermark/i.test(format.label)
+      ? -1000
+      : 0;
   const mp4Bonus = format.container === "mp4" || format.container === "mp3" ? 20 : 0;
-  return audioGroupBonus + base + watermarkBonus + mp4Bonus;
+  return audioGroupBonus + watermarkBonus + base + mp4Bonus;
 }
 
 function inferKind(rawType: string | null, quality: string, container: string): "video" | "audio" {
@@ -141,7 +172,7 @@ function inferKind(rawType: string | null, quality: string, container: string): 
 function pushFormat(
   target: MediaFormat[],
   seenUrls: Set<string>,
-  seenSignatures: Set<string>,
+  seenSignatures: Map<string, { index: number; bitrate: number }>,
   candidate: {
     url: unknown;
     quality?: string | null;
@@ -151,11 +182,16 @@ function pushFormat(
     fileSizeBytes?: number | null;
     hasAudio?: boolean;
     isWatermarkFree?: boolean;
+    isWatermarkExplicit?: boolean;
     mimeType?: string;
+    bitrate?: number | null;
   }
 ): void {
   const url = safeHttpUrl(candidate.url);
   if (!url || seenUrls.has(url)) return;
+  // Skip non-downloadable HLS/DASH playlists (.m3u8 / .mpd)
+  if (/\.(m3u8|mpd)(\?|$)/i.test(url)) return;
+  if (candidate.mimeType && /mpegurl|dash\+xml/i.test(candidate.mimeType)) return;
 
   const rawQuality = candidate.quality?.trim() || "HD";
   const tentativeContainer = candidate.container?.trim() || "";
@@ -163,19 +199,43 @@ function pushFormat(
   const container = inferContainer(candidate.container ?? null, url, kind);
   const hasAudio = candidate.hasAudio ?? true;
   const fileSizeBytes = candidate.fileSizeBytes ?? null;
-
-  // Deduplicate exact duplicate resolution options (same kind, quality, container, audio state, size)
-  const signature = `${kind}|${rawQuality.toLowerCase()}|${container}|${hasAudio}|${fileSizeBytes ?? ""}`;
-  if (seenSignatures.has(signature)) return;
+  const isWatermarkFree = candidate.isWatermarkFree ?? false;
+  const isWatermarkExplicit = candidate.isWatermarkExplicit ?? false;
+  const bitrate = candidate.bitrate ?? 0;
 
   const label =
     candidate.label?.trim() ||
-    (kind === "audio"
-      ? `${rawQuality === "HD" ? "Audio Asli" : rawQuality} (${container.toUpperCase()})`
-      : `${rawQuality}${candidate.isWatermarkFree ? " · Tanpa Watermark" : ""} (${container.toUpperCase()})`);
+    formatCanonicalQualityLabel(
+      rawQuality,
+      container,
+      isWatermarkFree,
+      isWatermarkExplicit,
+      kind
+    );
+
+  // Deduplicate exact duplicate resolution options; keep higher bitrate if duplicate
+  const signature = `${kind}|${rawQuality.toLowerCase()}|${container}|${hasAudio}|${isWatermarkFree}|${isWatermarkExplicit}`;
+  const existing = seenSignatures.get(signature);
+  if (existing) {
+    if (bitrate > existing.bitrate) {
+      const prev = target[existing.index];
+      if (prev) {
+        seenUrls.delete(prev.url);
+        seenUrls.add(url);
+        target[existing.index] = {
+          ...prev,
+          url,
+          fileSizeBytes: fileSizeBytes ?? prev.fileSizeBytes,
+          mimeType: candidate.mimeType ?? prev.mimeType,
+        };
+        seenSignatures.set(signature, { index: existing.index, bitrate });
+      }
+    }
+    return;
+  }
 
   seenUrls.add(url);
-  seenSignatures.add(signature);
+  seenSignatures.set(signature, { index: target.length, bitrate });
   target.push({
     id: `${kind}-${target.length + 1}`,
     kind,
@@ -185,7 +245,7 @@ function pushFormat(
     url,
     fileSizeBytes,
     hasAudio,
-    isWatermarkFree: candidate.isWatermarkFree ?? false,
+    isWatermarkFree,
     mimeType:
       candidate.mimeType ?? (kind === "audio" ? `audio/${container}` : `video/${container}`),
   });
@@ -195,23 +255,29 @@ function parseGenericFormatArray(
   list: unknown[],
   formats: MediaFormat[],
   seenUrls: Set<string>,
-  seenSignatures: Set<string>
+  seenSignatures: Map<string, { index: number; bitrate: number }>
 ): void {
   for (const item of list) {
     if (!isRecord(item)) continue;
     const url =
       item.url ?? item.link ?? item.downloadUrl ?? item.download_url ?? item.src;
     const heightNum = asNumber(item.height);
+    const widthNum = asNumber(item.width);
+    const bitrate = asNumber(item.bitrate);
+    const inferredDimQuality =
+      heightNum && heightNum >= 144
+        ? `${Math.round(widthNum && widthNum > 0 ? Math.min(heightNum, widthNum) : heightNum)}p`
+        : null;
     const quality =
       asString(item.qualityLabel) ??
       asString(item.quality_label) ??
       asString(item.quality) ??
       asString(item.resolution) ??
-      (heightNum && heightNum >= 144 ? `${Math.round(heightNum)}p` : null) ??
+      inferredDimQuality ??
       asString(item.format) ??
       asString(item.label) ??
       "HD";
-    const type = asString(item.type) ?? asString(item.mimeType) ?? asString(item.mime_type);
+    const type = asString(item.type) ?? asString(item.mimeType) ?? asString(item.mime_type) ?? asString(item.content_type);
     const container =
       asString(item.extension) ??
       asString(item.ext) ??
@@ -226,6 +292,8 @@ function parseGenericFormatArray(
       typeof item.no_watermark === "boolean"
         ? item.no_watermark
         : /no[\s_-]?watermark|clean/i.test(quality);
+    const isWatermarkExplicit =
+      !isWatermarkFree && /watermark/i.test(quality);
     const isVideoOnly =
       item.video_only === true ||
       item.videoOnly === true ||
@@ -244,7 +312,13 @@ function parseGenericFormatArray(
       fileSizeBytes: size !== null ? Math.round(size) : null,
       hasAudio,
       isWatermarkFree,
-      mimeType: asString(item.mimeType) ?? asString(item.mime_type) ?? undefined,
+      isWatermarkExplicit,
+      bitrate,
+      mimeType:
+        asString(item.mimeType) ??
+        asString(item.mime_type) ??
+        asString(item.content_type) ??
+        undefined,
     });
   }
 }
@@ -350,13 +424,16 @@ export function normalizeRapidApiPayload(
 
   const formats: MediaFormat[] = [];
   const seenUrls = new Set<string>();
-  const seenSignatures = new Set<string>();
+  const seenSignatures = new Map<string, { index: number; bitrate: number }>();
 
-  // Shape 1: Array-based formats (medias / formats / links / items)
+  // Shape 1: Array-based formats (medias / formats / links / variants / qualities / video_urls / items)
   const arrayCandidates = [
     envelope.medias,
     envelope.formats,
     envelope.links,
+    envelope.variants,
+    envelope.qualities,
+    envelope.video_urls,
     envelope.video,
     envelope.audio,
     envelope.items,
@@ -367,12 +444,40 @@ export function normalizeRapidApiPayload(
     }
   }
 
-  // Shape 2: TikWM / flat single-video fields
+  // Shape 2: Facebook / TikTok flat HD & SD quality fields
+  const hdCandidate =
+    envelope.hd ?? envelope.hd_url ?? envelope.video_hd ?? envelope.hd_no_watermark;
+  if (hdCandidate) {
+    pushFormat(formats, seenUrls, seenSignatures, {
+      url: hdCandidate,
+      quality: "HD",
+      label: "Video HD (MP4)",
+      container: "mp4",
+      type: "video",
+      hasAudio: true,
+      isWatermarkFree: Boolean(envelope.hd_no_watermark),
+    });
+  }
+  const sdCandidate =
+    envelope.sd ?? envelope.sd_url ?? envelope.video_sd ?? envelope.sd_no_watermark;
+  if (sdCandidate) {
+    pushFormat(formats, seenUrls, seenSignatures, {
+      url: sdCandidate,
+      quality: "SD",
+      label: "Video SD (MP4)",
+      container: "mp4",
+      type: "video",
+      hasAudio: true,
+      isWatermarkFree: Boolean(envelope.sd_no_watermark),
+    });
+  }
+
+  // Shape 3: TikWM / flat single-video fields
   if (envelope.hdplay) {
     pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.hdplay,
-      quality: "1080p HD",
-      label: "Video HD · Tanpa Watermark (MP4)",
+      quality: "1080p",
+      label: "1080p Full HD · Tanpa Watermark (MP4)",
       container: "mp4",
       type: "video",
       fileSizeBytes: asNumber(envelope.hd_size) ? Math.round(asNumber(envelope.hd_size)!) : null,
@@ -384,7 +489,7 @@ export function normalizeRapidApiPayload(
     pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.play,
       quality: "720p",
-      label: "Video Standar · Tanpa Watermark (MP4)",
+      label: "720p HD · Tanpa Watermark (MP4)",
       container: "mp4",
       type: "video",
       fileSizeBytes: asNumber(envelope.size) ? Math.round(asNumber(envelope.size)!) : null,
@@ -396,11 +501,12 @@ export function normalizeRapidApiPayload(
     pushFormat(formats, seenUrls, seenSignatures, {
       url: envelope.wmplay,
       quality: "480p",
-      label: "Video Dengan Watermark (MP4)",
+      label: "480p · Watermark (MP4)",
       container: "mp4",
       type: "video",
       fileSizeBytes: asNumber(envelope.wm_size) ? Math.round(asNumber(envelope.wm_size)!) : null,
       isWatermarkFree: false,
+      isWatermarkExplicit: true,
       hasAudio: true,
     });
   }

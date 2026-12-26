@@ -15,6 +15,7 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const MAX_MEDIA_BYTES = 40 * 1024 * 1024; // 40 MB safe cap for Vercel & mobile RAM
 
